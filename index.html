@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Foody</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://foody.xn--h1aalz.xn--p1ai" crossorigin>
+<meta name="theme-color" content="#E65100">
+<script>(function(){try{var t=localStorage.getItem("foody_theme");if(t!=="dark"&&t!=="light"){t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";}document.documentElement.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="dark"?"#141414":"#E65100");}catch(e){}})();</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons+Round">
 <style>
@@ -182,6 +187,30 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
 .ing-chip:active{transform:scale(0.95)}
 .ing-chip.sel{background:var(--primary);color:#fff;border-color:var(--primary)}
 .ing-results{padding:0 16px 16px;overflow-y:auto;flex:1}
+/* Тёмная тема (кнопка в шапке, выбор запоминается) */
+html[data-theme="dark"]{--primary:#E65100;--primary-light:#4E342E;--bg:#141414;--card:#1E1E1E;--text:#F2F2F2;--text2:#A8A8A8;--shadow:0 2px 8px rgba(0,0,0,0.55)}
+html[data-theme="dark"] input,html[data-theme="dark"] textarea,html[data-theme="dark"] select{color:var(--text)}
+html[data-theme="dark"] ::placeholder{color:#8A8A8A;opacity:1}
+html[data-theme="dark"] .search-bar input,html[data-theme="dark"] .chip,html[data-theme="dark"] .sort-bar select,html[data-theme="dark"] .modal input,html[data-theme="dark"] .modal textarea,html[data-theme="dark"] .modal select,html[data-theme="dark"] .star-btn,html[data-theme="dark"] .cat-item,html[data-theme="dark"] .add-ing,html[data-theme="dark"] .photo-upload{border-color:#3A3A3A}
+html[data-theme="dark"] .photo-add-btn{border-color:#555;color:#999}
+html[data-theme="dark"] .card .thumb .no-img{background:linear-gradient(135deg,#3A2A14,#5D3A1A)}
+html[data-theme="dark"] .print-bar button{background:#2A2A2A;color:#fff}
+html[data-theme="dark"] .btn-secondary{background:#2A2A2A;color:var(--text)}
+html[data-theme="dark"] .ing-row button{background:#3A2326;color:#EF9A9A}
+html[data-theme="dark"] .detail-hero{background:#242424}
+html[data-theme="dark"] .detail-content .ing-item{border-bottom-color:#2A2A2A}
+html[data-theme="dark"] .star-box{background:#242424}
+html[data-theme="dark"] .star-btn.on,html[data-theme="dark"] .star-btn.hover{background:#3A2E0F;color:#FFD54F}
+html[data-theme="dark"] .ocr-bar{background:#3A2A14}
+html[data-theme="dark"] .ocr-progress{background:#333}
+html[data-theme="dark"] .toast{background:#3A3A3A;color:#fff}
+html[data-theme="dark"] .tips-block{background:#332B0D;border-left-color:#FFC107}
+html[data-theme="dark"] .other-recipes{border-top-color:#2A2A2A}
+html[data-theme="dark"] .other-scroll::-webkit-scrollbar-thumb{background:#444}
+html[data-theme="dark"] .other-card{background:var(--card)}
+html[data-theme="dark"] .other-card .no-img{background:#3A2A14}
+html[data-theme="dark"] .ing-search-header,html[data-theme="dark"] .ing-chips-wrap{border-bottom-color:#2A2A2A}
+html[data-theme="dark"] .ing-chip{background:var(--card);border-color:#3A3A3A}
 </style>
 </head>
 <body>
@@ -192,6 +221,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
   <button class="ing-btn" onclick="openIngredientsSearch()" title="Поиск по ингредиентам"><span class="material-icons-round">shopping_basket</span></button>
   <button onclick="openCategories()" title="Категории"><span class="material-icons-round">category</span></button>
   <button onclick="togglePrintMode()" title="Выбрать для печати" id="printModeBtn"><span class="material-icons-round">checklist</span></button>
+  <button onclick="toggleTheme()" title="Тёмная/светлая тема" id="themeBtn"><span class="material-icons-round" id="themeIcon">dark_mode</span></button>
   </div>
 </div>
 <div class="wrapper">
@@ -350,14 +380,15 @@ function ensureKey() {
 function wsAvailable() { return typeof WebSocket !== "undefined"; }
 
 function wsRequest(path, method, body, key, timeout) {
-  var socket;
-  var settled = false;
-  var timer = null;
-  var rejectPromise = null;
-  var chunks = "";
-
-  var promise = new Promise(function(resolve, reject) {
-    rejectPromise = reject;
+  return new Promise(function(resolve, reject) {
+    var socket, settled = false, timer = null, chunks = "";
+    function finish(fn, value) {
+      if (settled) return;
+      settled = true;
+      if (timer) clearTimeout(timer);
+      try { socket.close(); } catch (e) {}
+      fn(value);
+    }
     try {
       var target = new URL("/ws", API_ORIGIN);
       target.protocol = target.protocol === "https:" ? "wss:" : "ws:";
@@ -383,25 +414,6 @@ function wsRequest(path, method, body, key, timeout) {
     socket.addEventListener("error", function() { finish(reject, new Error("WebSocket: ошибка соединения")); });
     socket.addEventListener("close", function() { finish(reject, new Error("WebSocket закрыт")); });
   });
-
-  function finish(fn, value) {
-    if (settled) return;
-    settled = true;
-    if (timer) clearTimeout(timer);
-    try { socket.close(); } catch (e) {}
-    fn(value);
-  }
-
-  return {
-    promise: promise,
-    abort: function() {
-      if (settled) return;
-      settled = true;
-      if (timer) clearTimeout(timer);
-      try { socket.close(); } catch (e) {}
-      if (rejectPromise) rejectPromise(new Error("WebSocket: запрос отменён"));
-    },
-  };
 }
 
 function parseWsResponse(message) {
@@ -543,10 +555,50 @@ function loadRecipes() {
   return api(url).then(function(r) { recipes = r; });
 }
 
+// ── Тема ────────────────────────────────────────────────────────
+function syncThemeIcon() {
+  var icon = document.getElementById("themeIcon");
+  if (icon) icon.textContent = document.documentElement.getAttribute("data-theme") === "dark" ? "light_mode" : "dark_mode";
+  var meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", document.documentElement.getAttribute("data-theme") === "dark" ? "#141414" : "#E65100");
+}
+
+function toggleTheme() {
+  var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  try { localStorage.setItem("foody_theme", next); } catch (e) {}
+  syncThemeIcon();
+}
+
+// ── Мгновенная отрисовка последних данных ────────────────────────
+// Список с прошлого запуска берём из localStorage и показываем сразу,
+// не дожидаясь ни сети, ни ввода ключа; потом loadAll обновит.
+var DATA_CACHE_KEY = "foody_cache";
+
+function saveDataCache() {
+  try {
+    localStorage.setItem(DATA_CACHE_KEY, JSON.stringify({ categories: categories, recipes: recipes }));
+  } catch (e) {}
+}
+
+function paintCachedData() {
+  try {
+    var raw = localStorage.getItem(DATA_CACHE_KEY);
+    if (!raw) return;
+    var cached = JSON.parse(raw);
+    if (!cached || !Array.isArray(cached.recipes) || !cached.recipes.length) return;
+    categories = cached.categories || categories;
+    recipes = cached.recipes;
+    renderChips();
+    renderGrid();
+  } catch (e) {}
+}
+
 function loadAll() {
   return Promise.all([loadCategories(), loadRecipes()]).then(function() {
     renderChips();
     renderGrid();
+    saveDataCache();
   }).catch(function(e) {
     console.error("loadAll error:", e);
     var g = document.getElementById("grid");
@@ -1573,7 +1625,7 @@ function openCategories() {
   document.getElementById("catModal").classList.add("open");
 }
 
-ensureKey().then(function() { return loadAll(); }).catch(function(e) { console.error(e); toast(String(e && e.message || e)); });
+syncThemeIcon(); paintCachedData(); ensureKey().then(function() { return loadAll(); }).catch(function(e) { console.error(e); toast(String(e && e.message || e)); });
 </script>
 </body>
 </html>
