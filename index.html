@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Foody</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons+Round">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--primary:#E65100;--primary-light:#FFCCBC;--bg:#FAFAFA;--card:#FFF;--text:#1A1A1A;--text2:#666;--radius:16px;--shadow:0 2px 8px rgba(0,0,0,0.08)}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;-webkit-tap-highlight-color:transparent}
+.topbar{background:var(--primary);color:#fff;padding:16px 20px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100}
+.topbar h1{font-size:22px;font-weight:700;flex:1}
+.topbar button{background:none;border:none;color:#fff;cursor:pointer;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center}
+.topbar button:active{background:rgba(255,255,255,0.15)}
+.topbar .ing-btn{background:rgba(255,255,255,0.15);border-radius:10px}
+.material-icons-round{font-size:26px}
+.search-bar{padding:12px 16px}
+.search-bar input{width:100%;padding:14px 16px 14px 48px;border:2px solid #E0E0E0;border-radius:var(--radius);font-size:16px;font-family:inherit;background:var(--card);outline:none;transition:border-color 0.2s}
+.search-bar input:focus{border-color:var(--primary)}
+.search-wrap{position:relative}
+.search-wrap .material-icons-round{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text2)}
+.chips{display:flex;gap:8px;padding:0 16px 12px;overflow-x:auto;flex-wrap:wrap;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{padding:8px 16px;border-radius:20px;border:2px solid #E0E0E0;background:var(--card);font-size:14px;font-weight:500;white-space:nowrap;cursor:pointer;transition:all 0.2s;user-select:none}
+.chip.active{background:var(--primary-light);border-color:var(--primary);color:var(--primary);font-weight:600}
+.wrapper{max-width:900px;margin:0 auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;padding:0 16px 100px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,1fr)}}
+.card{background:var(--card);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);cursor:pointer;transition:transform 0.15s;position:relative}
+.card:active{transform:scale(0.97)}
+.card .thumb{width:100%;height:180px;overflow:hidden;position:relative}
+.card .thumb img{width:100%;height:100%;object-fit:cover}
+.card .thumb .no-img{width:100%;height:100%;background:linear-gradient(135deg,#FFF3E0,#FFE0B2);display:flex;align-items:center;justify-content:center;font-size:56px;font-family:'Apple Color Emoji','Segoe UI Emoji',sans-serif}
+.card .thumb .badge{position:absolute;bottom:8px;left:8px;background:rgba(0,0,0,0.6);color:#fff;font-size:12px;padding:4px 10px;border-radius:8px;font-weight:600}
+.card .info{padding:12px}
+.card .info h3{font-size:15px;font-weight:600;line-height:1.3;margin-bottom:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .info .meta{font-size:13px;color:var(--text2);display:flex;gap:8px;align-items:center}
+.card .info .meta .rating{font-weight:600}
+.card .info .meta .time{color:var(--text2)}
+.fab{position:fixed;bottom:24px;right:24px;width:60px;height:60px;border-radius:16px;background:var(--primary);color:#fff;border:none;box-shadow:0 4px 16px rgba(230,81,0,0.4);cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:50;transition:transform 0.15s}
+.fab:active{transform:scale(0.92)}
+.fab .material-icons-round{font-size:32px}
+.print-bar{position:fixed;bottom:0;left:0;right:0;background:var(--primary);color:#fff;padding:12px 20px;display:none;align-items:center;justify-content:space-between;z-index:50;box-shadow:0 -2px 12px rgba(0,0,0,0.15)}
+.print-bar.show{display:flex}
+.print-bar button{background:#fff;color:var(--primary);border:none;border-radius:12px;padding:10px 20px;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer}
+.print-bar .count{font-size:14px;font-weight:600}
+.print-mode .fab{display:none!important}
+.print-mode .sort-bar{display:none!important}
+.card .check-wrap{position:absolute;top:8px;right:8px;z-index:5;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,0.4);display:none;align-items:center;justify-content:center;cursor:pointer}
+.print-mode .card .check-wrap{display:flex}
+.card .check-wrap .material-icons-round{font-size:20px;color:#fff}
+.card .check-wrap.checked{background:var(--primary)}
+.card.selected-for-print{outline:3px solid var(--primary);outline-offset:-3px}
+.sort-bar{padding:0 16px 8px}
+.sort-bar select{padding:8px 14px;border:2px solid #E0E0E0;border-radius:12px;font-size:14px;font-family:inherit;background:var(--card);outline:none;cursor:pointer;appearance:auto}
+.empty{text-align:center;padding:60px 32px;color:var(--text2)}
+.empty .emoji{font-size:64px;font-family:'Apple Color Emoji','Segoe UI Emoji',sans-serif}
+.empty h2{margin-top:16px;font-size:20px}
+.empty p{margin-top:8px;font-size:15px}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;display:none;align-items:flex-end;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--card);border-radius:24px 24px 0 0;width:100%;max-width:500px;max-height:92vh;overflow-y:auto;padding:24px 20px 40px;animation:slideUp 0.25s ease}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal h2{font-size:20px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.modal label{display:block;font-size:13px;font-weight:600;color:var(--text2);margin:12px 0 6px;text-transform:uppercase;letter-spacing:0.5px}
+.modal input,.modal textarea,.modal select{width:100%;padding:12px 14px;border:2px solid #E0E0E0;border-radius:12px;font-size:15px;font-family:inherit;outline:none;transition:border-color 0.2s;background:var(--card)}
+.modal input:focus,.modal textarea:focus,.modal select:focus{border-color:var(--primary)}
+.modal textarea{resize:vertical;min-height:80px}
+.modal .btn{width:100%;padding:14px;border:none;border-radius:14px;font-size:16px;font-weight:600;font-family:inherit;cursor:pointer;margin-top:16px;transition:opacity 0.15s}
+.modal .btn:active{opacity:0.8}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-danger{background:#D32F2F;color:#fff}
+.btn-secondary{background:#F0F0F0;color:var(--text)}
+.btn-row{display:flex;gap:10px;margin-top:12px}
+.btn-row .btn{flex:1;margin-top:0}
+.ing-row{display:flex;gap:8px;margin-bottom:8px;align-items:center}
+.ing-row input{flex:1}
+.ing-row button{width:36px;height:36px;border:none;background:#FFEBEE;color:#D32F2F;border-radius:10px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.add-ing{display:flex;align-items:center;gap:6px;padding:10px;border:2px dashed #E0E0E0;border-radius:12px;cursor:pointer;color:var(--text2);font-size:14px;margin-top:4px;justify-content:center}
+.photo-upload{width:100%;min-height:100px;border:2px dashed #E0E0E0;border-radius:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;cursor:pointer;color:var(--text2);gap:8px;padding:12px;transition:border-color 0.2s;position:relative}
+.photo-upload:active{border-color:var(--primary)}
+.photo-upload input{display:none}
+.photo-thumbs{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+.photo-thumb{position:relative;width:80px;height:80px;border-radius:8px;overflow:hidden;flex-shrink:0}
+.photo-thumb img{width:100%;height:100%;object-fit:cover}
+.photo-thumb .remove-photo{position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,0.6);color:#fff;border:none;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.photo-add-btn{width:80px;height:80px;border-radius:8px;border:2px dashed #ccc;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#999;flex-shrink:0;font-size:11px;gap:2px}
+.photo-add-btn .material-icons-round{font-size:20px}
+
+.detail-hero img{width:100%;height:100%;object-fit:cover;max-width:700px;cursor:zoom-in}
+.detail-overlay{position:fixed;inset:0;background:var(--bg);z-index:200;display:none;overflow-y:auto}
+.detail-overlay.open{display:block}
+.detail-hero{position:relative;width:100%;height:280px;background:#f0f0f0;overflow:hidden}
+.detail-hero .carousel{position:relative;width:100%;height:100%}
+.detail-hero .carousel img{position:absolute;top:0;left:50%;transform:translateX(-50%);height:100%;max-width:100%;object-fit:contain;opacity:0;transition:opacity 0.3s ease;pointer-events:none}
+.detail-hero .carousel img.active{opacity:1;pointer-events:auto}
+.detail-hero .no-hero{width:100%;height:100%;background:linear-gradient(135deg,#E65100,#FF8A65);display:flex;align-items:center;justify-content:center;font-size:72px;font-family:'Apple Color Emoji','Segoe UI Emoji',sans-serif}
+.detail-hero .back{position:absolute;top:12px;left:12px;width:40px;height:40px;border-radius:12px;background:rgba(0,0,0,0.3);color:#fff;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(4px);z-index:3}
+.detail-hero .actions{position:absolute;top:12px;right:12px;display:flex;gap:8px;z-index:3}
+.detail-hero .actions button{width:40px;height:40px;border-radius:12px;background:rgba(0,0,0,0.3);color:#fff;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(4px)}
+.detail-hero .arrow{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,0.3);color:#fff;border:none;font-size:24px;cursor:pointer;display:none;align-items:center;justify-content:center;z-index:3;backdrop-filter:blur(4px)}
+.detail-hero .arrow:active{background:rgba(0,0,0,0.5)}
+.detail-hero .arrow-left{left:8px}
+.detail-hero .arrow-right{right:8px}
+.detail-hero .counter{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.5);color:#fff;padding:4px 12px;border-radius:12px;font-size:13px;font-weight:500;z-index:3;backdrop-filter:blur(4px)}
+#print-title,#dTitle{padding:20px 20px 0;max-width:700px;margin:0 auto;font-size:24px;font-weight:700}
+.detail-content{padding:20px;max-width:700px;margin:0 auto}
+.detail-content .cat-badge{display:inline-block;background:var(--primary-light);color:var(--primary);font-size:13px;font-weight:600;padding:4px 12px;border-radius:20px;margin-bottom:8px}
+.detail-content h1{font-size:24px;font-weight:700;margin-bottom:8px}
+.detail-content .rating-row{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.detail-content .rating-row .avg{font-size:20px;font-weight:700}
+.detail-content .rating-row .cnt{font-size:14px;color:var(--text2)}
+.detail-content .meta-row{display:flex;gap:16px;margin-bottom:20px;font-size:14px;color:var(--text2)}
+.detail-content .meta-row span{display:flex;align-items:center;gap:4px}
+.detail-content .section-title{font-size:16px;font-weight:700;margin:20px 0 10px;display:flex;align-items:center;gap:6px}
+.detail-content .ing-list{list-style:none}
+.detail-content .ing-item{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #F0F0F0;font-size:14px}
+.detail-content .ing-item:last-child{border-bottom:none}
+.detail-content .ing-item .name{color:var(--text)}
+.detail-content .ing-item .amount{color:var(--primary);font-weight:600;white-space:nowrap}
+.detail-content .text-block{font-size:14px;line-height:1.7;color:var(--text);white-space:pre-wrap}
+.star-box{background:#F5F5F5;border-radius:16px;padding:16px;margin:16px 0}
+.star-box h4{font-size:13px;font-weight:600;margin-bottom:10px;color:var(--text2)}
+.star-row{display:flex;gap:6px}
+.star-btn{width:44px;height:44px;border:2px solid #E0E0E0;border-radius:12px;background:var(--card);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:22px;transition:all 0.15s}
+.star-btn:active{transform:scale(0.9)}
+.star-btn.on{border-color:#FFC107;background:#FFF8E1;color:#FFC107}
+.star-btn.hover{border-color:#FFC107;background:#FFF8E1;color:#FFC107}
+.cat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.cat-item{text-align:center;padding:16px 8px;border:2px solid #E0E0E0;border-radius:14px;cursor:pointer;transition:all 0.15s}
+.cat-item:active{transform:scale(0.95)}
+.cat-item .emoji{font-size:28px;font-family:'Apple Color Emoji','Segoe UI Emoji',sans-serif}
+.cat-item .name{font-size:13px;margin-top:4px;font-weight:500}
+.cat-item.selected{border-color:var(--primary);background:var(--primary-light)}
+.ocr-bar{display:flex;align-items:center;gap:8px;padding:8px 16px;background:#FFF3E0;border-radius:12px;margin:0 16px 12px;font-size:13px;color:var(--primary);font-weight:500}
+.ocr-bar .material-icons-round{font-size:20px}
+.ocr-progress{width:100%;height:6px;background:#E0E0E0;border-radius:3px;margin-top:8px;overflow:hidden}
+.ocr-progress .bar{height:100%;background:var(--primary);border-radius:3px;transition:width 0.3s;width:0}
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:12px 24px;border-radius:12px;font-size:14px;font-weight:500;z-index:999;animation:toastIn 0.3s ease,toastOut 0.3s ease 2.7s;pointer-events:none}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(20px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+@keyframes toastOut{from{opacity:1}to{opacity:0}}
+.tips-block{background:#FFF8E1;border-left:3px solid #FFC107;padding:12px 14px;border-radius:0 12px 12px 0;margin-top:8px}
+.tips-block .section-title{margin-top:0}
+
+.img-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.95);z-index:2000;display:none;align-items:center;justify-content:center;flex-direction:column}
+.img-overlay.open{display:flex}
+.img-overlay .ov-img-wrap{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.img-overlay .ov-img-wrap img{position:absolute;max-width:95%;max-height:85vh;object-fit:contain;border-radius:8px;user-select:none;-webkit-user-drag:none;opacity:0;transition:opacity 0.3s ease;pointer-events:none}
+.img-overlay .ov-img-wrap img.active{opacity:1;pointer-events:auto}
+.img-overlay .close-btn{position:absolute;top:16px;right:16px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,0.15);border:none;color:#fff;font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2}
+.img-overlay .ov-arrow{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,0.15);border:none;color:#fff;font-size:28px;cursor:pointer;display:none;align-items:center;justify-content:center;z-index:2}
+.img-overlay .ov-arrow:active{background:rgba(255,255,255,0.3)}
+.img-overlay .ov-arrow-l{left:12px}
+.img-overlay .ov-arrow-r{right:12px}
+.img-overlay .ov-counter{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,0.15);color:#fff;padding:4px 14px;border-radius:12px;font-size:14px;font-weight:500}
+
+.other-recipes{margin-top:32px;padding-top:20px;border-top:2px solid #F0F0F0}
+.other-recipes h3{font-size:16px;font-weight:700;margin-bottom:12px;color:var(--text)}
+.other-scroll{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.other-scroll::-webkit-scrollbar{height:4px}
+.other-scroll::-webkit-scrollbar-thumb{background:#ddd;border-radius:2px}
+.other-card{min-width:160px;max-width:180px;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,0.08);cursor:pointer;flex-shrink:0;transition:transform 0.15s}
+.other-card:active{transform:scale(0.97)}
+.other-card img{width:100%;height:100px;object-fit:cover}
+.other-card .no-img{width:100%;height:100px;background:#FFF3E0;display:flex;align-items:center;justify-content:center;font-size:32px}
+.other-card .oc-info{padding:8px 10px}
+.other-card .oc-title{font-size:13px;font-weight:600;color:var(--text);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.other-card .oc-meta{font-size:11px;color:var(--text2);margin-top:4px}
+
+.fav-btn{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,0.3);border:none;color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2;backdrop-filter:blur(4px);transition:transform 0.15s}
+.fav-btn:active{transform:scale(1.2)}
+.fav-btn.on{color:#E53935}
+
+.ing-search-overlay{position:fixed;inset:0;background:var(--bg);z-index:200;display:none;flex-direction:column}
+.ing-search-overlay.open{display:flex}
+.ing-search-header{padding:16px;border-bottom:1px solid #F0F0F0;display:flex;align-items:center;gap:12px}
+.ing-search-header h3{flex:1;margin:0;font-size:18px}
+.ing-chips-wrap{padding:12px 16px;display:flex;flex-wrap:wrap;gap:6px;max-height:40vh;overflow-y:auto;border-bottom:1px solid #F0F0F0}
+.ing-chip{padding:5px 12px;border-radius:16px;border:1.5px solid #E0E0E0;background:#fff;font-size:12px;cursor:pointer;transition:all 0.15s;user-select:none}
+.ing-chip:active{transform:scale(0.95)}
+.ing-chip.sel{background:var(--primary);color:#fff;border-color:var(--primary)}
+.ing-results{padding:0 16px 16px;overflow-y:auto;flex:1}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrapper" style="display:flex;align-items:center;width:100%">
+  <h1>Foody</h1>
+  <button class="ing-btn" onclick="openIngredientsSearch()" title="Поиск по ингредиентам"><span class="material-icons-round">shopping_basket</span></button>
+  <button onclick="openCategories()" title="Категории"><span class="material-icons-round">category</span></button>
+  <button onclick="togglePrintMode()" title="Выбрать для печати" id="printModeBtn"><span class="material-icons-round">checklist</span></button>
+  </div>
+</div>
+<div class="wrapper">
+<div class="search-bar">
+  <div class="search-wrap">
+    <span class="material-icons-round">search</span>
+    <input type="text" id="searchInput" placeholder="Найти рецепт..." oninput="debounceSearch()">
+  </div>
+</div>
+<div class="chips" id="chips"></div>
+<div class="sort-bar"><select id="sortSelect" onchange="changeSort()"><option value="">Сортировка</option><option value="created">Новые</option><option value="created_asc">Старые</option><option value="name">А-Я</option><option value="name_desc">Я-А</option><option value="rating">По рейтингу</option><option value="time">Быстрые</option><option value="time_desc">Долгие</option></select></div>
+<div class="ocr-bar" id="ocrBar" style="display:none">
+  <span class="material-icons-round">document_scanner</span>
+  <span id="ocrStatus">Распознаю текст...</span>
+  <div class="ocr-progress"><div class="bar" id="ocrBarInner"></div></div>
+</div>
+<div class="grid" id="grid"></div>
+<div class="empty" id="empty" style="display:none">
+  <div class="emoji">🍽️</div>
+  <h2>Нет рецептов</h2>
+  <p>Нажмите + чтобы добавить первый</p>
+</div>
+</div>
+
+<button class="fab" onclick="openAdd()"><span class="material-icons-round">add</span></button>
+<div class="print-bar" id="printBar"><span class="count" id="printCount">0 выбрано</span><button onclick="printSelected()">Печать</button></div>
+
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <h2><span class="material-icons-round">edit</span> <span id="modalTitle">Новый рецепт</span></h2>
+    <div class="photo-upload" id="photoUploadArea">
+      <div class="photo-thumbs" id="photoThumbs"></div>
+      <div class="photo-add-btn" onclick="event.stopPropagation();document.getElementById('photoInput').click()">
+        <span class="material-icons-round">add_a_photo</span>
+        <span>Добавить</span>
+      </div>
+      <input type="file" id="photoInput" accept="image/*" multiple onchange="previewPhotos(this)">
+    </div>
+    <div id="ocrBtnWrap" style="display:none;margin-top:8px">
+      <button class="btn btn-secondary" onclick="startOCR()" id="ocrStartBtn" style="margin-top:0;padding:10px;font-size:14px">📷 Распознать текст с фото</button>
+    </div>
+    <label>Название *</label>
+    <input type="text" id="rTitle" placeholder="Борщ, Пельмени...">
+    <label>Категория *</label>
+    <select id="rCategory"></select>
+    <label>Время (мин)</label>
+    <input type="number" id="rTime" placeholder="30">
+    <label>Сложность</label>
+    <select id="rDifficulty">
+      <option value="EASY">Легко</option>
+      <option value="MEDIUM">Средне</option>
+      <option value="HARD">Сложно</option>
+    </select>
+    <label>Ингредиенты</label>
+    <div id="ingList"></div>
+    <div class="add-ing" onclick="addIngRow()">+ Добавить ингредиент</div>
+    <label>Описание</label>
+    <textarea id="rDesc" rows="2" placeholder="Коротко о рецепте..."></textarea>
+    <label>Приготовление</label>
+    <textarea id="rInstr" rows="4" placeholder="Пошаговый рецепт..."></textarea>
+    <label>Тонкости</label>
+    <textarea id="rTips" rows="2" placeholder="Что сделать чтобы получилось лучше..."></textarea>
+    <button class="btn btn-primary" onclick="saveRecipe()" id="saveBtn">Сохранить рецепт</button>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="closeModal('addModal')">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<div class="ing-search-overlay" id="ingSearchOverlay">
+  <div class="ing-search-header">
+    <button onclick="closeIngredientsSearch()" style="background:none;border:none;cursor:pointer"><span class="material-icons-round">arrow_back</span></button>
+    <h3>Что приготовить?</h3>
+  </div>
+  <div class="ing-chips-wrap" id="ingChipsWrap"></div>
+  <div class="ing-results" id="ingResults"></div>
+</div>
+
+<div class="detail-overlay" id="detailView">
+  <div class="detail-hero">
+    <div class="no-hero" id="dNoHero" style="display:none">🍽️</div>
+    <div class="carousel" id="dCarousel"></div>
+    <button class="arrow arrow-left" id="dArrowL" onclick="carouselNav(-1)">‹</button>
+    <button class="arrow arrow-right" id="dArrowR" onclick="carouselNav(1)">›</button>
+    <div class="counter" id="dCounter" style="display:none"></div>
+    <button class="back" onclick="closeDetail()"><span class="material-icons-round">arrow_back</span></button>
+    <div class="actions">
+      <button onclick="printRecipe()" title="Печать"><span class="material-icons-round">print</span></button>
+      <button onclick="shareRecipe()" title="Поделиться"><span class="material-icons-round">share</span></button>
+      <button onclick="toggleFavorite()" title="Закладка" id="detailFavBtn"><span class="material-icons-round">favorite_border</span></button>
+      <button onclick="editCurrent()"><span class="material-icons-round">edit</span></button>
+      <button onclick="deleteCurrent()"><span class="material-icons-round">delete</span></button>
+    </div>
+  </div>
+  <h2 id="dTitle" class="print-title"></h2>
+  <div class="detail-content" id="dBody"></div>
+</div>
+
+<div class="img-overlay" id="imgOverlay" onclick="if(event.target===this)closeImageOverlay()">
+  <button class="close-btn" onclick="closeImageOverlay()">✕</button>
+  <button class="ov-arrow ov-arrow-l" id="ovArrowL" onclick="event.stopPropagation();overlayNav(-1)">‹</button>
+  <button class="ov-arrow ov-arrow-r" id="ovArrowR" onclick="event.stopPropagation();overlayNav(1)">›</button>
+  <div class="ov-img-wrap" id="ovImgWrap"></div>
+  <div class="ov-counter" id="ovCounter" style="display:none"></div>
+</div>
+
+<div class="modal-overlay" id="catModal">
+  <div class="modal">
+    <h2><span class="material-icons-round">category</span> Категории</h2>
+    <div class="cat-grid" id="catGrid"></div>
+    <button class="btn btn-secondary" onclick="closeModal('catModal')" style="margin-top:16px">Закрыть</button>
+  </div>
+</div>
+
+<script>
+var recipes = [];
+var categories = [];
+var currentRecipe = null;
+var editingId = null;
+var searchTimer = null;
+var selectedCat = "";
+var printMode = false;
+var selectedForPrint = {};
+var currentPhotos = [];
+var carouselIdx = 0;
+var currentSort = "";
+var deviceId = localStorage.getItem("foody_device_id");
+if (!deviceId) { deviceId = "dev_" + Math.random().toString(36).substr(2, 12) + Date.now().toString(36); localStorage.setItem("foody_device_id", deviceId); }
+
+
+var API_ORIGIN = "https://foody.xn--h1aalz.xn--p1ai";
+var ACCESS_KEY = localStorage.getItem("foody_key") || "";
+var keyPromise = null;
+
+function requestKey() {
+  var saved = prompt("Введите ключ доступа (тот же, что в приложении «Заказы»):", ACCESS_KEY || "");
+  if (saved === null) return Promise.reject(new Error("Ключ не введён"));
+  ACCESS_KEY = saved.trim();
+  if (!ACCESS_KEY) return Promise.reject(new Error("Ключ не введён"));
+  localStorage.setItem("foody_key", ACCESS_KEY);
+  return Promise.resolve(ACCESS_KEY);
+}
+
+function ensureKey() {
+  if (ACCESS_KEY) return Promise.resolve(ACCESS_KEY);
+  if (!keyPromise) {
+    keyPromise = requestKey().then(function(k) { keyPromise = null; return k; }, function(e) { keyPromise = null; throw e; });
+  }
+  return keyPromise;
+}
+
+// На этой сети большие HTTP-ответы обрываются после ~24 КБ и сломан HTTP/3.
+// Основной канал — короткий WebSocket на TCP: сервер режет большие ответы
+// на фрагменты по 12 КБ. Чтение для страховки дублируем обычным HTTP —
+// чей ответ придёт первым, тот и берём.
+function wsAvailable() { return typeof WebSocket !== "undefined"; }
+
+function wsRequest(path, method, body, key, timeout) {
+  return new Promise(function(resolve, reject) {
+    var socket, settled = false, timer = null, chunks = "";
+    function finish(fn, value) {
+      if (settled) return;
+      settled = true;
+      if (timer) clearTimeout(timer);
+      try { socket.close(); } catch (e) {}
+      fn(value);
+    }
+    try {
+      var target = new URL("/ws", API_ORIGIN);
+      target.protocol = target.protocol === "https:" ? "wss:" : "ws:";
+      socket = new WebSocket(target.href);
+    } catch (error) { settled = true; reject(error); return; }
+    timer = setTimeout(function() { finish(reject, new Error("WebSocket: таймаут")); }, timeout || 20000);
+    socket.addEventListener("open", function() {
+      try {
+        socket.send(JSON.stringify({ id: 1, v: 2, path: path, method: method, body: body, key: key, deviceId: deviceId }));
+      } catch (error) { finish(reject, error); }
+    });
+    socket.addEventListener("message", function(event) {
+      var message;
+      try { message = JSON.parse(event.data); } catch (e) { return; }
+      if (!message || message.id !== 1) return;
+      if (typeof message.chunk === "string" && message.body === undefined) {
+        chunks += message.chunk;
+        if (message.done) finish(resolve, { id: 1, status: message.status, body: chunks });
+        return;
+      }
+      finish(resolve, message);
+    });
+    socket.addEventListener("error", function() { finish(reject, new Error("WebSocket: ошибка соединения")); });
+    socket.addEventListener("close", function() { finish(reject, new Error("WebSocket закрыт")); });
+  });
+}
+
+function parseWsResponse(message) {
+  var raw = typeof message.body === "string" ? message.body : "";
+  var data = null;
+  try { data = raw ? JSON.parse(raw) : null; } catch (e) {}
+  if (message.status >= 200 && message.status < 300) {
+    if (raw && data === null) throw new Error("Некорректный ответ сервера");
+    return data;
+  }
+  var err = new Error((data && data.error) || ("Ошибка " + message.status));
+  err.status = message.status;
+  throw err;
+}
+
+function httpOnce(url, method, body, headers, timeout) {
+  var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  var fetchOpts = { method: method, headers: headers, cache: "no-store" };
+  if (body !== undefined && body !== null) fetchOpts.body = body;
+  if (controller) fetchOpts.signal = controller.signal;
+  var promise = fetch(API_ORIGIN + url, fetchOpts).then(function(r) {
+    return r.text().then(function(raw) {
+      var data = null;
+      try { data = raw ? JSON.parse(raw) : null; } catch (e) {}
+      if (!r.ok) {
+        var err = new Error((data && data.error) || ("HTTP " + r.status));
+        err.status = r.status;
+        throw err;
+      }
+      if (raw && data === null) throw new Error("Некорректный ответ сервера");
+      return data;
+    });
+  });
+  return {
+    promise: promise,
+    abort: function() { if (controller) { try { controller.abort(); } catch (e) {} } },
+  };
+}
+
+function firstSuccess(requests) {
+  return new Promise(function(resolve, reject) {
+    var left = requests.length, failures = [];
+    if (!left) { reject(new Error("Нет доступных способов связи")); return; }
+    requests.forEach(function(req) {
+      req.promise.then(function(value) {
+        requests.forEach(function(other) {
+          if (other !== req && other.abort) { try { other.abort(); } catch (e) {} }
+        });
+        resolve(value);
+      }, function(error) {
+        failures.push(error);
+        left -= 1;
+        if (!left) {
+          var serverErr = null;
+          for (var i = 0; i < failures.length; i++) {
+            if (failures[i] && failures[i].status) { serverErr = failures[i]; break; }
+          }
+          reject(serverErr || failures[0] || new Error("Нет связи с сервером"));
+        }
+      });
+    });
+  });
+}
+
+function api(url, opts) {
+  opts = opts || {};
+  var method = opts.method || "GET";
+  var headers = {};
+  if (method !== "GET") headers["Content-Type"] = "application/json";
+  headers["X-Device-Id"] = deviceId;
+  if (opts.headers) { for (var k in opts.headers) headers[k] = opts.headers[k]; }
+  var body = opts.body;
+  var run = function(key) {
+    headers["x-key"] = key;
+    var wsPath = url.replace(/^\/api/, "");
+    if (wsAvailable() && method === "GET") {
+      // Чтение — гонка двух каналов (запрос только читает, безопасно).
+      var ws = wsRequest(wsPath, method, body, key, 20000);
+      var http = httpOnce(url, method, body, headers, 20000);
+      return firstSuccess([
+        { promise: ws.promise.then(function(m) { return parseWsResponse(m); }), abort: ws.abort },
+        { promise: http.promise, abort: http.abort },
+      ]);
+    }
+    if (wsAvailable()) {
+      // Запись — сначала WebSocket (повторы записи опасны дублями).
+      return wsRequest(wsPath, method, body, key, 20000).then(
+        function(m) { return parseWsResponse(m); },
+        function(err) {
+          if (err && err.status) throw err;
+          return httpOnce(url, method, body, headers, 20000).promise;
+        }
+      );
+    }
+    return httpOnce(url, method, body, headers, 20000).promise;
+  };
+  return ensureKey().then(run).catch(function(err) {
+    if (err && err.status === 401) {
+      ACCESS_KEY = "";
+      localStorage.removeItem("foody_key");
+      toast("Неверный ключ доступа");
+    }
+    throw err;
+  });
+}
+
+function esc(s) {
+  return (s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function ratingColor(r) {
+  if (r <= 0) return "#999";
+  if (r <= 1.5) return "#D32F2F";
+  if (r <= 2.5) return "#E65100";
+  if (r <= 3.5) return "#F9A825";
+  if (r <= 4.5) return "#7CB342";
+  return "#2E7D32";
+}
+
+function loadCategories() {
+  return api("/api/categories").then(function(c) { categories = c; });
+}
+
+function loadRecipes() {
+  var q = document.getElementById("searchInput").value.trim();
+  if (selectedCat === "_fav") {
+    return api("/api/favorites").then(function(favIds) {
+      return api("/api/recipes").then(function(all) {
+        recipes = all.filter(function(r) { return favIds.indexOf(r.id) >= 0; });
+      });
+    });
+  }
+  var url = "/api/recipes";
+  var p = [];
+  if (q) p.push("q=" + encodeURIComponent(q));
+  if (selectedCat) p.push("category=" + encodeURIComponent(selectedCat));
+  if (currentSort) p.push("sort=" + encodeURIComponent(currentSort));
+  if (p.length) url += "?" + p.join("&");
+  return api(url).then(function(r) { recipes = r; });
+}
+
+function loadAll() {
+  return Promise.all([loadCategories(), loadRecipes()]).then(function() {
+    renderChips();
+    renderGrid();
+  }).catch(function(e) {
+    console.error("loadAll error:", e);
+    var g = document.getElementById("grid");
+    if (g) g.innerHTML = '<div style="padding:40px;color:red;white-space:pre-wrap;font-size:16px">Ошибка загрузки:<br>' + esc(String(e)) + '</div>';
+  });
+}
+
+function renderChips() {
+  var c = document.getElementById("chips");
+  var h = '<div class="chip' + (selectedCat === "" ? " active" : "") + '" data-cat="">Все</div>';
+  h += '<div class="chip' + (selectedCat === "_fav" ? " active" : "") + '" data-cat="_fav"><span class="material-icons-round" style="font-size:16px;vertical-align:middle">favorite</span> Закладки</div>';
+  for (var i = 0; i < categories.length; i++) {
+    var cat = categories[i];
+    h += '<div class="chip' + (selectedCat === cat.id ? " active" : "") + '" data-cat="' + cat.id + '">' + cat.icon + " " + cat.name + "</div>";
+  }
+  c.innerHTML = h;
+  var chips = c.querySelectorAll(".chip");
+  for (var j = 0; j < chips.length; j++) {
+    (function(chip) {
+      chip.onclick = function() {
+        selectedCat = this.getAttribute("data-cat");
+        renderChips();
+        loadRecipes().then(renderGrid).catch(function(e) { console.error(e); });
+      };
+    })(chips[j]);
+  }
+}
+
+function renderGrid() {
+  var g = document.getElementById("grid");
+  var e = document.getElementById("empty");
+  if (!recipes.length) {
+    g.innerHTML = "";
+    e.style.display = "block";
+    return;
+  }
+  e.style.display = "none";
+  var html = "";
+  for (var i = 0; i < recipes.length; i++) {
+    var r = recipes[i];
+    var cat = null;
+    for (var j = 0; j < categories.length; j++) {
+      if (categories[j].id === r.categoryId) { cat = categories[j]; break; }
+    }
+    var thumbPhoto = (r.photos && r.photos.length) ? r.photos[0] : (r.thumb || r.imageUrl || "");
+    var img = thumbPhoto ? '<img src="' + esc(thumbPhoto) + '" loading="lazy">' : '<div class="no-img">🍽️</div>';
+    var ratingBadge = "";
+    if (r.rating > 0) {
+      ratingBadge = '<span class="badge" style="background:' + ratingColor(r.rating) + '">⭐ ' + r.rating.toFixed(1) + "</span>";
+    }
+    var myBadge = "";
+    if (r.myRating > 0) {
+      myBadge = '<span class="badge" style="background:#E65100;bottom:8px;left:auto;right:8px">Моя: ' + r.myRating + "★</span>";
+    }
+    var ratingMeta = "";
+    if (r.rating > 0) {
+      ratingMeta = '<span class="rating" style="color:' + ratingColor(r.rating) + '">⭐ ' + r.rating.toFixed(1) + "</span>";
+    }
+    var timeMeta = r.cookingTime > 0 ? '<span class="time">⏱ ' + r.cookingTime + "м</span>" : "";
+    var catMeta = cat ? "<span>" + cat.icon + " " + cat.name + "</span>" : "";
+    var checked = selectedForPrint[r.id] ? " checked" : "";
+    var selClass = selectedForPrint[r.id] ? " selected-for-print" : "";
+    var favClass = r.isFavorite ? " on" : "";
+    var favIcon = r.isFavorite ? "favorite" : "favorite_border";
+    html += '<div class="card' + selClass + '" data-id="' + r.id + '"><div class="check-wrap' + checked + '" onclick="event.stopPropagation();togglePrintSelect(\'' + r.id + '\',this)"><span class="material-icons-round">' + (selectedForPrint[r.id] ? "check_box" : "check_box_outline_blank") + '</span></div><button class="fav-btn' + favClass + '" onclick="event.stopPropagation();toggleFavoriteCard(\'' + r.id + '\',this)"><span class="material-icons-round">' + favIcon + '</span></button><div class="thumb">' + img + ratingBadge + myBadge + '</div><div class="info"><h3>' + esc(r.title) + '</h3><div class="meta">' + catMeta + ratingMeta + timeMeta + "</div></div></div>";
+  }
+  g.innerHTML = html;
+  var cards = g.querySelectorAll(".card");
+  for (var k = 0; k < cards.length; k++) {
+    (function(card) {
+      card.onclick = function(e) {
+        if (printMode) {
+          var id = card.getAttribute("data-id");
+          var wrap = card.querySelector(".check-wrap");
+          togglePrintSelect(id, wrap);
+          return;
+        }
+        openDetail(card.getAttribute("data-id"));
+      };
+    })(cards[k]);
+  }
+}
+
+function debounceSearch() {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(function() { loadRecipes().then(renderGrid).catch(function(e) { console.error(e); }); }, 300);
+}
+
+function toast(msg) {
+  var t = document.createElement("div");
+  t.className = "toast";
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(function() { t.remove(); }, 3000);
+}
+
+function openAdd() {
+  editingId = null;
+  currentPhotos = [];
+  document.getElementById("modalTitle").textContent = "Новый рецепт";
+  document.getElementById("saveBtn").textContent = "Сохранить рецепт";
+  document.getElementById("rTitle").value = "";
+  document.getElementById("rTime").value = "";
+  document.getElementById("rDesc").value = "";
+  document.getElementById("rInstr").value = "";
+  document.getElementById("rTips").value = "";
+  populateCategorySelect();
+  document.getElementById("rDifficulty").value = "EASY";
+  renderPhotoThumbs();
+  document.getElementById("ocrBtnWrap").style.display = "none";
+  document.getElementById("ingList").innerHTML = "";
+  addIngRow();
+  document.getElementById("addModal").classList.add("open");
+}
+
+function openEdit(r) {
+  editingId = r.id;
+  currentPhotos = (r.photos && r.photos.length) ? r.photos.slice() : (r.thumb ? [r.thumb] : (r.imageUrl ? [r.imageUrl] : []));
+  window._origPhotos = currentPhotos.slice();
+  document.getElementById("modalTitle").textContent = "Редактировать";
+  document.getElementById("saveBtn").textContent = "Обновить рецепт";
+  document.getElementById("rTitle").value = r.title || "";
+  populateCategorySelect(r.categoryId);
+  document.getElementById("rTime").value = r.cookingTime || "";
+  document.getElementById("rDifficulty").value = r.difficulty || "EASY";
+  document.getElementById("rDesc").value = r.description || "";
+  document.getElementById("rInstr").value = r.instructions || "";
+  document.getElementById("rTips").value = r.tips || "";
+  var il = document.getElementById("ingList");
+  il.innerHTML = "";
+  var ings = r.ingredients || [];
+  for (var i = 0; i < ings.length; i++) {
+    addIngRow(ings[i].name, ings[i].amount, ings[i].unit);
+  }
+  if (!ings.length) addIngRow();
+  renderPhotoThumbs();
+  document.getElementById("ocrBtnWrap").style.display = "none";
+  document.getElementById("addModal").classList.add("open");
+}
+
+function populateCategorySelect(sel) {
+  var html = "";
+  for (var i = 0; i < categories.length; i++) {
+    var c = categories[i];
+    html += '<option value="' + c.id + '"' + (c.id === sel ? " selected" : "") + ">" + c.icon + " " + c.name + "</option>";
+  }
+  document.getElementById("rCategory").innerHTML = html;
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove("open");
+}
+
+function addIngRow(name, amount, unit) {
+  name = name || "";
+  amount = amount || "";
+  unit = unit || "";
+  var il = document.getElementById("ingList");
+  var row = document.createElement("div");
+  row.className = "ing-row";
+  var n1 = document.createElement("input");
+  n1.placeholder = "Название";
+  n1.value = name;
+  var n2 = document.createElement("input");
+  n2.placeholder = "Кол-во";
+  n2.value = amount;
+  n2.style.flex = "0.5";
+  var n3 = document.createElement("input");
+  n3.placeholder = "Ед.";
+  n3.value = unit;
+  n3.style.flex = "0.5";
+  var btn = document.createElement("button");
+  btn.innerHTML = '<span class="material-icons-round" style="font-size:18px">close</span>';
+  btn.onclick = function() { row.remove(); };
+  row.appendChild(n1);
+  row.appendChild(n2);
+  row.appendChild(n3);
+  row.appendChild(btn);
+  il.appendChild(row);
+}
+
+
+// Сжатие фото в браузере: снимок телефона — это 3–8 МБ, после сжатия
+// data URL занимает 100–350 КБ и его можно доставить фрагментами.
+function compressImage(source, maxDim, quality) {
+  return new Promise(function(resolve, reject) {
+    var img = new Image();
+    img.onload = function() {
+      try {
+        var scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        var canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      } catch (e) { reject(e); }
+    };
+    img.onerror = function() { reject(new Error("Не удалось прочитать изображение")); };
+    img.src = source;
+  });
+}
+
+function previewPhotos(input) {
+  var files = input.files;
+  for (var i = 0; i < files.length; i++) {
+    (function(file) {
+      var url = URL.createObjectURL(file);
+      compressImage(url, 1600, 0.82).then(function(dataUrl) {
+        URL.revokeObjectURL(url);
+        currentPhotos.push(dataUrl);
+        renderPhotoThumbs();
+      }).catch(function(e) {
+        URL.revokeObjectURL(url);
+        console.error("photo error:", e);
+        toast("Не удалось добавить фото");
+      });
+    })(files[i]);
+  }
+  input.value = "";
+}
+
+// Миниатюра для списка: 280px, JPEG до ~12 КБ — доехает даже по прямому HTTP.
+function makeThumb(dataUrl) {
+  if (!dataUrl) return Promise.resolve("");
+  return new Promise(function(resolve) {
+    var img = new Image();
+    img.onload = function() {
+      try {
+        var maxDim = 280, quality = 0.6;
+        var attempt = function() {
+          var scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+          var canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          return canvas.toDataURL("image/jpeg", quality);
+        };
+        var out = attempt();
+        while (out.length > 12000 && quality > 0.32) { quality -= 0.14; out = attempt(); }
+        if (out.length > 12000) { maxDim = 180; quality = 0.5; out = attempt(); }
+        resolve(out.length <= 12000 ? out : "");
+      } catch (e) { resolve(""); }
+    };
+    img.onerror = function() { resolve(""); };
+    img.src = dataUrl;
+  });
+}
+
+// Фото уходит фрагментами по 12 КБ — большие запросы на этой сети не доходят.
+var PHOTO_CHUNK = 12000;
+
+function sendPhotoFile(recipeId, idx, dataUrl) {
+  var p = Promise.resolve();
+  for (var offset = 0; offset < dataUrl.length; offset += PHOTO_CHUNK) {
+    (function(offset) {
+      var chunk = dataUrl.slice(offset, offset + PHOTO_CHUNK);
+      var final = offset + PHOTO_CHUNK >= dataUrl.length;
+      p = p.then(function() {
+        return api("/api/recipes/" + recipeId + "/photo", {
+          method: "PUT",
+          body: JSON.stringify({ idx: idx, offset: offset, chunk: chunk, final: final })
+        });
+      });
+    })(offset);
+  }
+  return p;
+}
+
+function renderPhotoThumbs() {
+  var wrap = document.getElementById("photoThumbs");
+  var h = "";
+  for (var i = 0; i < currentPhotos.length; i++) {
+    h += '<div class="photo-thumb"><img src="' + currentPhotos[i] + '"><button class="remove-photo" onclick="event.stopPropagation();removePhoto(' + i + ')">✕</button></div>';
+  }
+  wrap.innerHTML = h;
+}
+
+function removePhoto(idx) {
+  currentPhotos.splice(idx, 1);
+  renderPhotoThumbs();
+}
+
+
+function saveRecipe() {
+  var title = document.getElementById("rTitle").value.trim();
+  var cat = document.getElementById("rCategory").value;
+  if (!title) { toast("Введите название!"); return; }
+  if (!cat) { toast("Выберите категорию!"); return; }
+  var ings = [];
+  var rows = document.querySelectorAll(".ing-row");
+  for (var i = 0; i < rows.length; i++) {
+    var inputs = rows[i].querySelectorAll("input");
+    var n = inputs[0].value.trim();
+    var a = inputs[1].value.trim();
+    var u = inputs[2].value.trim();
+    if (n) ings.push({ name: n, amount: a, unit: u });
+  }
+  var wasEdit = !!editingId;
+  var originalPhotos = (wasEdit && window._origPhotos) ? window._origPhotos : [];
+  var btn = document.getElementById("saveBtn");
+  btn.disabled = true;
+  makeThumb(currentPhotos[0] || "").then(function(thumb) {
+    var data = {
+      title: title,
+      categoryId: cat,
+      cookingTime: parseInt(document.getElementById("rTime").value) || 0,
+      difficulty: document.getElementById("rDifficulty").value,
+      description: document.getElementById("rDesc").value.trim(),
+      instructions: document.getElementById("rInstr").value.trim(),
+      tips: document.getElementById("rTips").value.trim(),
+      ingredients: ings,
+      photos: [],
+      photoCount: currentPhotos.length,
+      thumb: thumb
+    };
+    var pr;
+    if (wasEdit) {
+      pr = api("/api/recipes/" + editingId, { method: "PUT", body: JSON.stringify(data) });
+    } else {
+      pr = api("/api/recipes", { method: "POST", body: JSON.stringify(data) });
+    }
+    return pr.then(function(saved) {
+      var recipeId = wasEdit ? editingId : (saved && saved.id);
+      if (!recipeId) throw new Error("Сервер не вернул id рецепта");
+      // Неизменившиеся фото не перекачиваем — сервер их уже хранит.
+      var uploads = [];
+      for (var pi = 0; pi < currentPhotos.length; pi++) {
+        if (wasEdit && originalPhotos[pi] === currentPhotos[pi]) continue;
+        uploads.push(sendPhotoFile(recipeId, pi, currentPhotos[pi]));
+      }
+      if (uploads.length) toast("Сохраняю фото…");
+      return Promise.all(uploads);
+    }).then(function() {
+      closeModal("addModal");
+      currentRecipe = null;
+      loadAll().catch(function(e) { console.error(e); });
+      toast(wasEdit ? "Рецепт обновлён!" : "Рецепт сохранён!");
+    });
+  }).catch(function(e) {
+    console.error("save error:", e);
+    toast("Ошибка сохранения: " + (e && e.message ? e.message : e));
+  }).finally(function() {
+    btn.disabled = false;
+  });
+}
+
+function startOCR() {
+  if (typeof Tesseract === "undefined") {
+    var s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+    s.onload = function() { doOCR(); };
+    s.onerror = function() { toast("Не удалось загрузить OCR. Проверьте интернет."); };
+    document.head.appendChild(s);
+    toast("Загружаю OCR движок...");
+    return;
+  }
+  doOCR();
+}
+
+function doOCR() {
+  var fileInput = document.getElementById("photoInput");
+  var pp = document.getElementById("photoPreview");
+  if (!fileInput.files[0] && !pp.src) return;
+  var ocrBar = document.getElementById("ocrBar");
+  var ocrStatus = document.getElementById("ocrStatus");
+  var ocrBarInner = document.getElementById("ocrBarInner");
+  var ocrStartBtn = document.getElementById("ocrStartBtn");
+  ocrBar.style.display = "flex";
+  ocrStartBtn.disabled = true;
+  ocrStartBtn.textContent = "⏳ Распознаю...";
+  var imageSrc = fileInput.files[0] ? fileInput.files[0] : fetch(pp.src).then(function(r) { return r.blob(); });
+  Promise.resolve(imageSrc).then(function(src) {
+    return Tesseract.recognize(src, "rus+eng", {
+      logger: function(m) {
+        if (m.status) {
+          ocrStatus.textContent = m.status;
+          if (m.progress) ocrBarInner.style.width = Math.round(m.progress * 100) + "%";
+        }
+      }
+    });
+  }).then(function(result) {
+    ocrBarInner.style.width = "100%";
+    ocrStatus.textContent = "Готово!";
+    var text = result.data.text.trim();
+    if (!text) {
+      ocrStatus.textContent = "Текст не найден";
+      setTimeout(function() { ocrBar.style.display = "none"; }, 2000);
+      return;
+    }
+    var p = parseOCRText(text);
+    if (p.title && !document.getElementById("rTitle").value.trim()) document.getElementById("rTitle").value = p.title;
+    if (p.description && !document.getElementById("rDesc").value.trim()) document.getElementById("rDesc").value = p.description;
+    if (p.instructions && !document.getElementById("rInstr").value.trim()) document.getElementById("rInstr").value = p.instructions;
+    if (p.ingredients.length) {
+      document.getElementById("ingList").innerHTML = "";
+      for (var i = 0; i < p.ingredients.length; i++) {
+        addIngRow(p.ingredients[i].name, p.ingredients[i].amount, p.ingredients[i].unit);
+      }
+    }
+    toast("Распознано: " + p.ingredients.length + " ингредиентов" + (p.instructions ? ", рецепт" : ""));
+    setTimeout(function() { ocrBar.style.display = "none"; ocrBarInner.style.width = "0"; }, 1500);
+  }).catch(function(e) {
+    ocrStatus.textContent = "Ошибка: " + e.message;
+    setTimeout(function() { ocrBar.style.display = "none"; }, 3000);
+  }).finally(function() {
+    ocrStartBtn.disabled = false;
+    ocrStartBtn.textContent = "📷 Распознать текст с фото";
+  });
+}
+
+function parseOCRText(text) {
+  var cleaned = text.replace(/[|[\]{}<>]/g, " ").replace(/\s+/g, " ").trim();
+  var lines = cleaned.split("\n").map(function(l) { return l.trim(); }).filter(function(l) { return l.length > 0; });
+  var title = "";
+  var instructions = "";
+  var description = "";
+  var ingredients = [];
+  var ingLineSet = {};
+  var instLines = [];
+
+  var unitList = ["г","гр","кг","мл","л","шт","стакан","стакана","стаканов","ложка","ложки","ложек","ч.л.","ст.л.","щепотка","щепотки","щепоток","зубчик","зубчика","зубчиков","веточка","веточки","пучок","пучка","кубик","кубика","по вкусу"];
+  var unitPattern = "(" + unitList.join("|").replace(/\./g, "\\.") + ")";
+  var numPattern = "(\\d+(?:[.,/]\\d+)?)";
+
+  var strictRe = new RegExp("^[-*\u2022]?\\s*(.+?)\\s+" + numPattern + "\\s+" + unitPattern + "(?:\\s|$|[,.:;])", "i");
+  var strictRe2 = new RegExp("^[-*\u2022]?\\s*(.+?)\\s+" + numPattern + "\\s+" + unitPattern + "$", "i");
+  var numOnlyRe = new RegExp("^[-*\u2022]?\\s*(.+?)\\s+" + numPattern + "\\s*$", "i");
+
+  function cleanOCR(s) {
+    if (!s) return s;
+    s = s.replace(/(\d)\s*[rгgr](?=\s|$)/gi, "$1 г");
+    s = s.replace(/(\d)\s*ч(?=[.\s]|$)/gi, "$1 ч.");
+    s = s.replace(/(\d)\s*ст(?=[.\s]|$)/gi, "$1 ст.");
+    s = s.replace(/(\d)\s*л(?=[.\s]|$)/gi, "$1 л.");
+    s = s.replace(/[""\«\»]/g, '"');
+    s = s.replace(/–/g, "—");
+    s = s.replace(/\s+/g, " ");
+    return s.trim();
+  }
+
+  function fixNum(s) {
+    if (!s) return s;
+    return s.replace(/,/g, ".");
+  }
+
+  function fixName(s) {
+    if (!s) return s;
+    s = s.replace(/ч\b/g, "ч.");
+    s = s.replace(/ст\b/g, "ст.");
+    return s.trim();
+  }
+
+  function isUnitWord(w) {
+    var wl = w.toLowerCase().replace(/\./g, "");
+    for (var i = 0; i < unitList.length; i++) {
+      if (unitList[i].replace(/\./g, "") === wl) return true;
+    }
+    return false;
+  }
+
+  for (var li = 0; li < lines.length; li++) {
+    var raw = cleanOCR(lines[li]);
+    var s = raw.replace(/^\d+[.)]\s*/, "").trim();
+    if (!s) continue;
+
+    var m = s.match(strictRe) || s.match(strictRe2);
+    if (m && m[1] && m[2] && m[3]) {
+      var name = fixName(m[1].trim());
+      var amount = fixNum(m[2].trim());
+      var unit = m[3].trim();
+      if (name.length >= 2 && !isUnitWord(name)) {
+        ingredients.push({ name: name, amount: amount, unit: unit });
+        ingLineSet[li] = true;
+        continue;
+      }
+    }
+
+    m = s.match(numOnlyRe);
+    if (m && m[1] && m[2]) {
+      var name2 = fixName(m[1].trim());
+      var amount2 = fixNum(m[2].trim());
+      if (name2.length >= 2 && !isUnitWord(name2)) {
+        ingredients.push({ name: name2, amount: amount2, unit: "" });
+        ingLineSet[li] = true;
+        continue;
+      }
+    }
+
+    if (/^\d+[.)]\s/.test(s)) instLines.push(s.replace(/^\d+[.)]\s*/, ""));
+  }
+
+  if (instLines.length === 0) {
+    for (var li2 = 0; li2 < lines.length; li2++) {
+      var s2 = cleanOCR(lines[li2]).replace(/^\d+[.)]\s*/, "").trim();
+      if (!s2 || ingLineSet[li2]) continue;
+      instLines.push(s2);
+    }
+  }
+
+  if (lines.length) {
+    var rawTitle = fixName(cleanOCR(lines[0]).replace(/^\d+[.)]\s*/, "").replace(/^[-*\u2022]\s*/, "").trim());
+    rawTitle = rawTitle.replace(/^приготовление\s+/i, "");
+    rawTitle = rawTitle.replace(/^рецепт\s+(приготовления\s+)?/i, "");
+    rawTitle = rawTitle.replace(/^как\s+(приготовить|сделать|сварить|печь)\s+/i, "");
+    rawTitle = rawTitle.replace(/[:;—–\-]\s*$/, "").trim();
+    title = rawTitle.substring(0, 60);
+  }
+  if (instLines.length) instructions = instLines.join("\n");
+
+  return { title: title, description: description, instructions: instructions, ingredients: ingredients };
+}
+
+function openDetail(id) {
+  api("/api/recipes/" + id).then(function(r) {
+    currentRecipe = r;
+    if (!r || r.error) return;
+    var cat = null;
+    for (var i = 0; i < categories.length; i++) {
+      if (categories[i].id === r.categoryId) { cat = categories[i]; break; }
+    }
+    document.getElementById("dTitle").textContent = r.title;
+    var photos = r.photos || [];
+    if (r.thumb && !photos.length) photos = [r.thumb];
+    if (r.imageUrl && !photos.length) photos = [r.imageUrl];
+    var carousel = document.getElementById("dCarousel");
+    var noH = document.getElementById("dNoHero");
+    var arrowL = document.getElementById("dArrowL");
+    var arrowR = document.getElementById("dArrowR");
+    var counter = document.getElementById("dCounter");
+    if (photos.length) {
+      var ch = "";
+      for (var pi = 0; pi < photos.length; pi++) {
+        ch += '<img src="' + esc(photos[pi]) + '" class="' + (pi === 0 ? 'active' : '') + '" onclick="openImageOverlay(\'' + esc(photos[pi]).replace(/'/g, "\\'") + '\')">';
+      }
+      carousel.innerHTML = ch;
+      carousel.style.display = "block";
+      noH.style.display = "none";
+      carouselIdx = 0;
+      if (photos.length > 1) {
+        arrowL.style.display = "flex";
+        arrowR.style.display = "flex";
+        counter.style.display = "block";
+        counter.textContent = "1 / " + photos.length;
+      } else {
+        arrowL.style.display = "none";
+        arrowR.style.display = "none";
+        counter.style.display = "none";
+      }
+      window._detailPhotos = photos;
+    } else {
+      carousel.style.display = "none";
+      noH.style.display = "flex";
+      arrowL.style.display = "none";
+      arrowR.style.display = "none";
+      counter.style.display = "none";
+      window._detailPhotos = [];
+    }
+    var favBtn = document.getElementById("detailFavBtn");
+    var favIcon = favBtn.querySelector(".material-icons-round");
+    favIcon.textContent = r.isFavorite ? "favorite" : "favorite_border";
+    favBtn.style.color = r.isFavorite ? "#E53935" : "";
+    var diff = { EASY: "Легко", MEDIUM: "Средне", HARD: "Сложно" }[r.difficulty] || "";
+    var h = "";
+    if (cat) h += '<div class="cat-badge">' + cat.icon + " " + cat.name + "</div>";
+    var avgVal = (r.rating && r.rating > 0) ? r.rating.toFixed(1) : "0.0";
+    var avgColor = ratingColor(r.rating || 0);
+    var myR = r.myRating || 0;
+    var myText = myR > 0 ? ' · Ваша: <span style="color:' + ratingColor(myR) + '">' + myR + '★</span>' : ' · Без оценки';
+    h += '<div class="rating-row"><span class="avg" id="detailAvg" style="color:' + avgColor + '">⭐ ' + avgVal + '</span><span class="cnt" id="detailCnt">(' + (r.ratingsCount || 0) + " оценок)" + myText + '</span></div>';
+    var metaItems = [];
+    if (r.cookingTime) metaItems.push("<span>⏱ " + r.cookingTime + " мин</span>");
+    if (diff) metaItems.push("<span>📊 " + diff + "</span>");
+    if (metaItems.length) h += '<div class="meta-row">' + metaItems.join("") + "</div>";
+    h += '<div class="star-box"><h4>Ваша оценка</h4><div class="star-row">';
+    for (var i2 = 1; i2 <= 5; i2++) {
+      var on = i2 <= Math.round(myR) ? " on" : "";
+      h += '<button class="star-btn' + on + '" data-rate="' + i2 + '" onclick="rateRecipe(' + i2 + ')" onmouseenter="starHover(' + i2 + ')" onmouseleave="starHoverEnd()">★</button>';
+    }
+    h += "</div></div>";
+    if (r.ingredients && r.ingredients.length) {
+      h += '<div class="section-title">Ингредиенты</div><ul class="ing-list">';
+      for (var i3 = 0; i3 < r.ingredients.length; i3++) {
+        var ing = r.ingredients[i3];
+        h += '<li class="ing-item"><span class="name">' + esc(ing.name) + '</span><span class="amount">' + esc(ing.amount) + " " + esc(ing.unit) + "</span></li>";
+      }
+      h += "</ul>";
+    }
+    if (r.description) h += '<div class="section-title">Описание</div><div class="text-block">' + esc(r.description) + "</div>";
+    if (r.instructions) h += '<div class="section-title">Приготовление</div><div class="text-block">' + esc(r.instructions) + "</div>";
+    if (r.tips) h += '<div class="tips-block"><div class="section-title">💡 Тонкости</div><div class="text-block">' + esc(r.tips) + "</div></div>";
+
+    var others = recipes.filter(function(x) { return x.id !== r.id; });
+    if (others.length) {
+      others.sort(function() { return Math.random() - 0.5; });
+      var show = others.slice(0, 10);
+      h += '<div class="other-recipes"><h3>Другие рецепты</h3><div class="other-scroll">';
+      for (var oi = 0; oi < show.length; oi++) {
+        var o = show[oi];
+        h += '<div class="other-card" onclick="openDetail(' + o.id + ')">';
+        var oPhoto = (o.photos && o.photos.length) ? o.photos[0] : (o.imageUrl || "");
+        if (oPhoto) h += '<img src="' + esc(oPhoto) + '" loading="lazy">';
+        else h += '<div class="no-img">🍽️</div>';
+        h += '<div class="oc-info"><div class="oc-title">' + esc(o.title) + '</div>';
+        var ocMeta = [];
+        if (o.cookingTime > 0) ocMeta.push("⏱ " + o.cookingTime + "м");
+        if (o.rating > 0) ocMeta.push("⭐ " + o.rating.toFixed(1));
+        if (ocMeta.length) h += '<div class="oc-meta">' + esc(ocMeta.join(" · ")) + '</div>';
+        h += '</div></div>';
+      }
+      h += '</div></div>';
+    }
+
+    document.getElementById("dBody").innerHTML = h;
+    document.getElementById("detailView").classList.add("open");
+    document.getElementById("detailView").scrollTop = 0;
+  }).catch(function(e) {
+    console.error("openDetail error:", e);
+    toast("Ошибка загрузки рецепта");
+  });
+}
+
+function closeDetail() {
+  document.getElementById("detailView").classList.remove("open");
+}
+
+function openImageOverlay(src) {
+  var photos = window._detailPhotos || [];
+  if (!photos.length && src) photos = [src];
+  window._overlayPhotos = photos;
+  window._overlayIdx = 0;
+  for (var i = 0; i < photos.length; i++) {
+    if (photos[i] === src) { window._overlayIdx = i; break; }
+  }
+  var wrap = document.getElementById("ovImgWrap");
+  var h = "";
+  for (var j = 0; j < photos.length; j++) {
+    h += '<img src="' + esc(photos[j]) + '" class="' + (j === window._overlayIdx ? 'active' : '') + '">';
+  }
+  wrap.innerHTML = h;
+  updateOverlayUI();
+  document.getElementById("imgOverlay").classList.add("open");
+}
+
+function updateOverlayUI() {
+  var idx = window._overlayIdx || 0;
+  var photos = window._overlayPhotos || [];
+  var imgs = document.querySelectorAll("#ovImgWrap img");
+  for (var i = 0; i < imgs.length; i++) {
+    imgs[i].classList.toggle("active", i === idx);
+  }
+  var arrowL = document.getElementById("ovArrowL");
+  var arrowR = document.getElementById("ovArrowR");
+  var counter = document.getElementById("ovCounter");
+  if (photos.length > 1) {
+    arrowL.style.display = "flex";
+    arrowR.style.display = "flex";
+    counter.style.display = "block";
+    counter.textContent = (idx + 1) + " / " + photos.length;
+  } else {
+    arrowL.style.display = "none";
+    arrowR.style.display = "none";
+    counter.style.display = "none";
+  }
+}
+
+function overlayNav(dir) {
+  var photos = window._overlayPhotos || [];
+  if (photos.length < 2) return;
+  window._overlayIdx = (window._overlayIdx + dir + photos.length) % photos.length;
+  updateOverlayUI();
+}
+
+function closeImageOverlay() {
+  document.getElementById("imgOverlay").classList.remove("open");
+}
+
+function carouselNav(dir) {
+  var photos = window._detailPhotos || [];
+  if (photos.length < 2) return;
+  carouselIdx = (carouselIdx + dir + photos.length) % photos.length;
+  var imgs = document.querySelectorAll("#dCarousel img");
+  for (var i = 0; i < imgs.length; i++) {
+    imgs[i].classList.toggle("active", i === carouselIdx);
+  }
+  document.getElementById("dCounter").textContent = (carouselIdx + 1) + " / " + photos.length;
+}
+
+function setupSwipe(el, onSwipe) {
+  var startX = 0, startY = 0, distX = 0;
+  var threshold = 50;
+  el.addEventListener("touchstart", function(e) {
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+  }, { passive: true });
+  el.addEventListener("touchend", function(e) {
+    distX = e.changedTouches[0].clientX - startX;
+    var distY = e.changedTouches[0].clientY - startY;
+    if (Math.abs(distX) > Math.abs(distY) && Math.abs(distX) > threshold) {
+      onSwipe(distX > 0 ? -1 : 1);
+    }
+  }, { passive: true });
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+  setupSwipe(document.getElementById("dCarousel"), function(dir) { carouselNav(dir); });
+  setupSwipe(document.getElementById("imgOverlay"), function(dir) { overlayNav(dir); });
+});
+
+function toggleFavoriteCard(id, btn) {
+  api("/api/favorites/" + id, { method: "POST" }).then(function(res) {
+    var icon = btn.querySelector(".material-icons-round");
+    if (res.favorited) {
+      btn.classList.add("on");
+      icon.textContent = "favorite";
+    } else {
+      btn.classList.remove("on");
+      icon.textContent = "favorite_border";
+    }
+    for (var i = 0; i < recipes.length; i++) {
+      if (recipes[i].id === id) recipes[i].isFavorite = res.favorited;
+    }
+  });
+}
+
+function toggleFavorite() {
+  if (!currentRecipe) return;
+  var id = currentRecipe.id;
+  api("/api/favorites/" + id, { method: "POST" }).then(function(res) {
+    currentRecipe.isFavorite = res.favorited;
+    var btn = document.getElementById("detailFavBtn");
+    var icon = btn.querySelector(".material-icons-round");
+    icon.textContent = res.favorited ? "favorite" : "favorite_border";
+    btn.style.color = res.favorited ? "#E53935" : "";
+    renderGrid();
+  });
+}
+
+var allIngredients = [];
+var selectedIngredients = [];
+
+function openIngredientsSearch() {
+  document.getElementById("ingSearchOverlay").classList.add("open");
+  document.getElementById("ingResults").innerHTML = '<p style="color:#999;text-align:center;padding:24px">Выберите ингредиенты выше</p>';
+  selectedIngredients = [];
+  if (allIngredients.length) {
+    renderIngChips();
+  } else {
+    api("/api/ingredients/all").then(function(list) {
+      allIngredients = list;
+      renderIngChips();
+    });
+  }
+}
+
+function closeIngredientsSearch() {
+  document.getElementById("ingSearchOverlay").classList.remove("open");
+}
+
+function renderIngChips() {
+  var wrap = document.getElementById("ingChipsWrap");
+  var h = "";
+  for (var i = 0; i < allIngredients.length; i++) {
+    var ing = allIngredients[i];
+    var sel = selectedIngredients.indexOf(ing) >= 0 ? " sel" : "";
+    h += '<div class="ing-chip' + sel + '" data-idx="' + i + '">' + esc(ing) + '</div>';
+  }
+  wrap.innerHTML = h;
+  var chips = wrap.querySelectorAll(".ing-chip");
+  for (var j = 0; j < chips.length; j++) {
+    chips[j].onclick = function() {
+      var idx = parseInt(this.getAttribute("data-idx"));
+      var name = allIngredients[idx];
+      var pos = selectedIngredients.indexOf(name);
+      if (pos >= 0) {
+        selectedIngredients.splice(pos, 1);
+        this.classList.remove("sel");
+      } else {
+        selectedIngredients.push(name);
+        this.classList.add("sel");
+      }
+      if (selectedIngredients.length) {
+        searchByIngredients();
+      } else {
+        document.getElementById("ingResults").innerHTML = '<p style="color:#999;text-align:center;padding:24px">Выберите ингредиенты</p>';
+      }
+    };
+  }
+}
+
+function searchByIngredients() {
+  if (!selectedIngredients.length) {
+    document.getElementById("ingResults").innerHTML = '<p style="color:#999;text-align:center;padding:20px">Выберите ингредиенты</p>';
+    return;
+  }
+  var url = "/api/recipes/by-ingredients?ingredients=" + encodeURIComponent(selectedIngredients.join(","));
+  api(url).then(function(results) {
+    var el = document.getElementById("ingResults");
+    if (!results.length) {
+      el.innerHTML = '<p style="color:#999;text-align:center;padding:24px">Рецептов не найдено.<br>Попробуйте выбрать другие ингредиенты.</p>';
+      return;
+    }
+    var h = '<p style="color:#666;margin-bottom:12px">Найдено: ' + results.length + '</p>';
+    for (var i = 0; i < results.length; i++) {
+      var r = results[i];
+      var cat = null;
+      for (var j = 0; j < categories.length; j++) {
+        if (categories[j].id === r.categoryId) { cat = categories[j]; break; }
+      }
+      h += '<div class="card" onclick="closeIngredientsSearch();openDetail(\'' + r.id + '\')" style="margin-bottom:10px;cursor:pointer">';
+      h += '<div class="info"><h3>' + esc(r.title) + '</h3>';
+      var meta = [];
+      if (cat) meta.push(cat.icon + " " + cat.name);
+      if (r.cookingTime > 0) meta.push("⏱ " + r.cookingTime + "м");
+      if (r.rating > 0) meta.push("⭐ " + r.rating.toFixed(1));
+      if (meta.length) h += '<div class="meta">' + esc(meta.join(" · ")) + '</div>';
+      h += '</div></div>';
+    }
+    el.innerHTML = h;
+  }).catch(function() {
+    document.getElementById("ingResults").innerHTML = '<p style="color:#D32F2F;text-align:center;padding:20px">Ошибка загрузки</p>';
+  });
+}
+
+function starHover(n) {
+  var btns = document.querySelectorAll(".star-btn");
+  for (var i = 0; i < btns.length; i++) {
+    var rate = parseInt(btns[i].getAttribute("data-rate"));
+    if (rate <= n) btns[i].classList.add("hover");
+    else btns[i].classList.remove("hover");
+  }
+}
+
+function starHoverEnd() {
+  var btns = document.querySelectorAll(".star-btn");
+  for (var i = 0; i < btns.length; i++) btns[i].classList.remove("hover");
+}
+
+function rateRecipe(rating) {
+  currentRecipe.myRating = rating;
+  api("/api/recipes/" + currentRecipe.id + "/rate", { method: "POST", body: JSON.stringify({ rating: rating }) }).then(function(r) {
+    var btns = document.querySelectorAll(".star-btn");
+    for (var i = 0; i < btns.length; i++) {
+      var idx = parseInt(btns[i].getAttribute("data-rate"));
+      if (idx <= rating) btns[i].classList.add("on");
+      else btns[i].classList.remove("on");
+    }
+    var avgEl = document.getElementById("detailAvg");
+    var cntEl = document.getElementById("detailCnt");
+    if (avgEl && r.rating != null) { avgEl.style.color = ratingColor(r.rating); avgEl.textContent = "⭐ " + r.rating.toFixed(1); }
+    if (cntEl) cntEl.textContent = "(" + (r.ratingsCount || 0) + " оценок)";
+    loadRecipes().then(renderGrid).catch(function(e) { console.error(e); });
+  }).catch(function(e) {
+    console.error("rate error:", e);
+    toast("Ошибка оценки");
+  });
+}
+
+function editCurrent() {
+  if (!currentRecipe) return;
+  closeDetail();
+  openEdit(currentRecipe);
+}
+
+function deleteCurrent() {
+  if (!currentRecipe || !confirm("Удалить «" + currentRecipe.title + "»?")) return;
+  api("/api/recipes/" + currentRecipe.id, { method: "DELETE" }).then(function() {
+    closeDetail();
+    loadAll().catch(function(e) { console.error(e); });
+    toast("Рецепт удалён");
+  }).catch(function(e) {
+    console.error("delete error:", e);
+    toast("Ошибка удаления");
+  });
+}
+
+function printRecipe() {
+  if (!currentRecipe) return;
+  printRecipes([currentRecipe]);
+}
+
+function changeSort() {
+  currentSort = document.getElementById("sortSelect").value;
+  loadRecipes().then(renderGrid).catch(function(e) { console.error(e); });
+}
+
+function shareRecipe() {
+  if (!currentRecipe) return;
+  var r = currentRecipe;
+  var shareText = r.title + "\n";
+  var catMap = {};
+  for (var i = 0; i < categories.length; i++) catMap[categories[i].id] = categories[i];
+  var cat = catMap[r.categoryId];
+  if (cat) shareText += cat.icon + " " + cat.name + "\n";
+  if (r.cookingTime > 0) shareText += "⏱ " + r.cookingTime + " мин\n";
+  shareText += "\n";
+  if (r.ingredients && r.ingredients.length) {
+    shareText += "Ингредиенты:\n";
+    for (var j = 0; j < r.ingredients.length; j++) {
+      var ing = r.ingredients[j];
+      shareText += "• " + ing.name + " — " + ing.amount + " " + ing.unit + "\n";
+    }
+    shareText += "\n";
+  }
+  if (r.instructions) shareText += "Приготовление:\n" + r.instructions + "\n";
+  if (r.tips) shareText += "\nТонкости: " + r.tips + "\n";
+
+  if (navigator.share) {
+    navigator.share({ title: r.title, text: shareText }).catch(function() {});
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(shareText).then(function() {
+      toast("Рецепт скопирован в буфер обмена!");
+    });
+  } else {
+    var ta = document.createElement("textarea");
+    ta.value = shareText;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+    toast("Рецепт скопирован!");
+  }
+}
+
+function printRecipes(list) {
+  var catMap = {};
+  for (var i = 0; i < categories.length; i++) catMap[categories[i].id] = categories[i];
+  var html = '<!DOCTYPE html><html><head><meta charset="UTF-8"><style>';
+  html += '@page{margin:8mm;size:A4}';
+  html += '*{margin:0;padding:0;box-sizing:border-box}';
+  html += 'body{font-family:Arial,sans-serif;font-size:8pt;color:#000}';
+  html += '.grid{display:flex;flex-wrap:wrap;gap:6mm;justify-content:flex-start}';
+  html += '.recipe{width:calc(33.33% - 4mm);border:1px dashed #999;padding:4mm;page-break-inside:avoid;vertical-align:top}';
+  html += '.recipe h2{font-size:10pt;margin-bottom:2mm;border-bottom:1px solid #ddd;padding-bottom:1mm}';
+  html += '.recipe .meta{font-size:7pt;color:#666;margin-bottom:2mm}';
+  html += '.recipe .section{font-size:8pt;font-weight:bold;margin:2mm 0 1mm}';
+  html += '.recipe .ing{font-size:7pt;line-height:1.4}';
+  html += '.recipe .ing td{padding:0 2mm 0 0;vertical-align:top}';
+  html += '.recipe .text{font-size:7pt;line-height:1.35}';
+  html += '.recipe .tips{font-size:7pt;line-height:1.35;background:#FFF8E1;padding:2mm;border-radius:2mm;margin-top:2mm}';
+  html += '@media print{.grid{gap:6mm}.recipe{border-color:#ccc}}';
+  html += '</style></head><body><div class="grid">';
+  for (var i = 0; i < list.length; i++) {
+    var r = list[i];
+    var cat = catMap[r.categoryId];
+    html += '<div class="recipe">';
+    html += '<h2>' + esc(r.title) + '</h2>';
+    var meta = [];
+    if (cat) meta.push(cat.icon + " " + cat.name);
+    if (r.cookingTime > 0) meta.push("⏱ " + r.cookingTime + "м");
+    if (r.difficulty) meta.push(r.difficulty);
+    if (meta.length) html += '<div class="meta">' + esc(meta.join(" · ")) + '</div>';
+    if (r.ingredients && r.ingredients.length) {
+      html += '<div class="section">Ингредиенты</div>';
+      html += '<table class="ing">';
+      for (var j = 0; j < r.ingredients.length; j++) {
+        var ing = r.ingredients[j];
+        html += '<tr><td>' + esc(ing.name) + '</td><td><b>' + esc(ing.amount) + '</b> ' + esc(ing.unit) + '</td></tr>';
+      }
+      html += '</table>';
+    }
+    if (r.instructions) {
+      html += '<div class="section">Приготовление</div>';
+      html += '<div class="text">' + esc(r.instructions).replace(/\n/g, "<br>") + '</div>';
+    }
+    if (r.tips) {
+      html += '<div class="tips"><b>Тонкости:</b> ' + esc(r.tips).replace(/\n/g, "<br>") + '</div>';
+    }
+    html += '</div>';
+  }
+  html += '</div></body></html>';
+  var w = window.open("", "_blank");
+  w.document.write(html);
+  w.document.close();
+  setTimeout(function() { w.print(); }, 400);
+}
+
+function togglePrintMode() {
+  printMode = !printMode;
+  selectedForPrint = {};
+  document.body.classList.toggle("print-mode", printMode);
+  document.getElementById("printBar").classList.toggle("show", printMode);
+  document.getElementById("printModeBtn").style.background = printMode ? "rgba(255,255,255,0.3)" : "";
+  renderGrid();
+}
+
+function togglePrintSelect(id, el) {
+  if (selectedForPrint[id]) { delete selectedForPrint[id]; el.classList.remove("checked"); el.closest(".card").classList.remove("selected-for-print"); }
+  else { selectedForPrint[id] = true; el.classList.add("checked"); el.closest(".card").classList.add("selected-for-print"); }
+  var n = 0; for (var k in selectedForPrint) n++;
+  document.getElementById("printCount").textContent = n + " выбрано";
+}
+
+function printSelected() {
+  var ids = []; for (var k in selectedForPrint) ids.push(k);
+  if (!ids.length) { toast("Выберите хотя бы один рецепт"); return; }
+  var toPrint = [];
+  for (var i = 0; i < recipes.length; i++) {
+    for (var j = 0; j < ids.length; j++) {
+      if (recipes[i].id === ids[j]) { toPrint.push(recipes[i]); break; }
+    }
+  }
+  printRecipes(toPrint);
+}
+
+function openCategories() {
+  var g = document.getElementById("catGrid");
+  var html = "";
+  for (var i = 0; i < categories.length; i++) {
+    var c = categories[i];
+    html += '<div class="cat-item' + (selectedCat === c.id ? " selected" : "") + '" data-cat="' + c.id + '"><div class="emoji">' + c.icon + '</div><div class="name">' + esc(c.name) + "</div></div>";
+  }
+  g.innerHTML = html;
+  var items = g.querySelectorAll(".cat-item");
+  for (var j = 0; j < items.length; j++) {
+    (function(item) {
+      item.onclick = function() {
+        selectedCat = item.getAttribute("data-cat");
+        closeModal("catModal");
+        renderChips();
+        loadRecipes().then(renderGrid).catch(function(e) { console.error(e); });
+      };
+    })(items[j]);
+  }
+  document.getElementById("catModal").classList.add("open");
+}
+
+ensureKey().then(function() { return loadAll(); }).catch(function(e) { console.error(e); toast(String(e && e.message || e)); });
+</script>
+</body>
+</html>
