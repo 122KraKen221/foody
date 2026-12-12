@@ -380,15 +380,14 @@ function ensureKey() {
 function wsAvailable() { return typeof WebSocket !== "undefined"; }
 
 function wsRequest(path, method, body, key, timeout) {
-  return new Promise(function(resolve, reject) {
-    var socket, settled = false, timer = null, chunks = "";
-    function finish(fn, value) {
-      if (settled) return;
-      settled = true;
-      if (timer) clearTimeout(timer);
-      try { socket.close(); } catch (e) {}
-      fn(value);
-    }
+  var socket;
+  var settled = false;
+  var timer = null;
+  var rejectPromise = null;
+  var chunks = "";
+
+  var promise = new Promise(function(resolve, reject) {
+    rejectPromise = reject;
     try {
       var target = new URL("/ws", API_ORIGIN);
       target.protocol = target.protocol === "https:" ? "wss:" : "ws:";
@@ -414,6 +413,25 @@ function wsRequest(path, method, body, key, timeout) {
     socket.addEventListener("error", function() { finish(reject, new Error("WebSocket: ошибка соединения")); });
     socket.addEventListener("close", function() { finish(reject, new Error("WebSocket закрыт")); });
   });
+
+  function finish(fn, value) {
+    if (settled) return;
+    settled = true;
+    if (timer) clearTimeout(timer);
+    try { socket.close(); } catch (e) {}
+    fn(value);
+  }
+
+  return {
+    promise: promise,
+    abort: function() {
+      if (settled) return;
+      settled = true;
+      if (timer) clearTimeout(timer);
+      try { socket.close(); } catch (e) {}
+      if (rejectPromise) rejectPromise(new Error("WebSocket: запрос отменён"));
+    },
+  };
 }
 
 function parseWsResponse(message) {
@@ -500,7 +518,7 @@ function api(url, opts) {
     }
     if (wsAvailable()) {
       // Запись — сначала WebSocket (повторы записи опасны дублями).
-      return wsRequest(wsPath, method, body, key, 20000).then(
+      return wsRequest(wsPath, method, body, key, 20000).promise.then(
         function(m) { return parseWsResponse(m); },
         function(err) {
           if (err && err.status) throw err;
