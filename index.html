@@ -211,6 +211,145 @@ html[data-theme="dark"] .other-card{background:var(--card)}
 html[data-theme="dark"] .other-card .no-img{background:#3A2A14}
 html[data-theme="dark"] .ing-search-header,html[data-theme="dark"] .ing-chips-wrap{border-bottom-color:#2A2A2A}
 html[data-theme="dark"] .ing-chip{background:var(--card);border-color:#3A3A3A}
+
+/* ═══ Современный светлый интерфейс ═══════════════════════════ */
+:root{--bg:#F7F7F5;--card:#FFFFFF;--text:#171717;--text2:#6B6B6B;--line:#ECECEC;--radius:20px;--shadow:0 1px 2px rgba(17,17,17,.04),0 8px 24px rgba(17,17,17,.06)}
+body{background:var(--bg);letter-spacing:-0.01em}
+.topbar{background:rgba(255,255,255,.92);color:var(--text);border-bottom:1px solid var(--line);padding:10px 16px;backdrop-filter:saturate(1.5) blur(14px);-webkit-backdrop-filter:saturate(1.5) blur(14px)}
+.topbar h1{font-size:21px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+.topbar h1::before{content:"F";width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#FF8A3D,#E65100);color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:800;box-shadow:0 4px 12px rgba(230,81,0,.3)}
+.topbar button{background:#FFF3E8;color:var(--primary);width:40px;height:40px;border-radius:13px}
+.topbar button:hover,.topbar button:active{background:#FFE4D1}
+.topbar .ing-btn{background:#FFF3E8}
+.topbar .material-icons-round{font-size:23px}
+.wrapper{max-width:1080px}
+.search-bar{padding:16px 16px 10px}
+.search-bar input{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:13px 16px 13px 46px;font-size:15px;box-shadow:0 1px 2px rgba(17,17,17,.03)}
+.search-bar input:focus{border-color:var(--primary);box-shadow:0 0 0 4px rgba(230,81,0,.10)}
+.search-wrap .material-icons-round{left:15px;font-size:22px;color:#9A9A9A}
+.chips{padding:0 16px 6px;gap:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{border:1px solid var(--line);background:#fff;padding:8px 15px;border-radius:999px;font-size:13.5px;color:#444;box-shadow:0 1px 2px rgba(17,17,17,.03)}
+.chip:hover{border-color:#DADADA}
+.chip.active{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 6px 16px rgba(230,81,0,.25)}
+.sort-bar{padding:4px 16px 10px;display:flex;justify-content:flex-end}
+.sort-bar select{border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:13px;color:#555;background:#fff;box-shadow:none}
+.grid{gap:16px;padding:4px 16px 110px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+@media(min-width:640px){.grid{grid-template-columns:repeat(3,1fr);gap:20px}}
+@media(min-width:1040px){.grid{grid-template-columns:repeat(4,1fr)}}
+.card{background:#fff;border-radius:20px;box-shadow:var(--shadow);border:1px solid rgba(17,17,17,.04);transition:transform .18s ease,box-shadow .18s ease;overflow:hidden}
+@media(hover:hover){.card:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(17,17,17,.04),0 16px 32px rgba(17,17,17,.10)}}
+.card:active{transform:scale(.985)}
+.card .thumb{height:auto;aspect-ratio:4/3;background:#F1EFEC}
+.card .thumb img{width:100%;height:100%;object-fit:cover;transition:transform .35s ease}
+@media(hover:hover){.card:hover .thumb img{transform:scale(1.05)}}
+.card .thumb .badge{bottom:auto;left:auto;background:rgba(255,255,255,.92);color:#222;font-size:12px;padding:5px 9px;border-radius:999px;font-weight:600;backdrop-filter:blur(6px);box-shadow:0 2px 8px rgba(0,0,0,.12);display:flex;align-items:center;gap:3px}
+.card .thumb .rating-badge{top:10px;left:10px}
+.card .thumb .rating-badge .star{color:#FFB300}
+.card .thumb .my-badge{top:10px;left:auto;right:56px;background:var(--primary);color:#fff;box-shadow:0 2px 8px rgba(230,81,0,.35)}
+.card .thumb .time-badge{bottom:10px;right:10px;color:#333}
+.card .info{padding:12px 14px 14px}
+.card .info h3{font-size:15.5px;font-weight:700;line-height:1.35;margin-bottom:5px;letter-spacing:-.01em}
+.card .info .meta{font-size:12.5px;gap:6px;color:var(--text2)}
+.card .info .meta .cat-meta{color:var(--primary);font-weight:600;background:#FFF3E8;padding:2px 8px;border-radius:999px}
+.card .fav-btn{top:10px;right:10px;width:34px;height:34px;background:rgba(255,255,255,.92);color:#444;box-shadow:0 2px 8px rgba(0,0,0,.12);font-size:17px;backdrop-filter:blur(6px)}
+.card .fav-btn:active{transform:scale(1.08)}
+.card .fav-btn.on{color:#E53935}
+.fab{border-radius:18px;box-shadow:0 8px 24px rgba(230,81,0,.38)}
+.empty{padding:56px 32px}
+.empty .emoji{font-size:60px}
+.modal{border-radius:26px 26px 0 0;padding:26px 20px 36px}
+.modal h2{font-size:20px;font-weight:800;letter-spacing:-.01em}
+.modal input,.modal textarea,.modal select{border:1.5px solid var(--line);background:#FBFBFA;border-radius:14px}
+.modal input:focus,.modal textarea:focus,.modal select:focus{background:#fff;border-color:var(--primary);box-shadow:0 0 0 4px rgba(230,81,0,.08)}
+.btn-primary{box-shadow:0 8px 20px rgba(230,81,0,.24);border-radius:15px}
+.cat-grid{gap:10px}
+.cat-item{border:1px solid var(--line);border-radius:16px;background:#FBFBFA;padding:16px 8px}
+.cat-item.selected{background:#FFF3E8;border-color:var(--primary)}
+.cat-item .emoji{font-size:30px}
+/* Экран рецепта */
+.detail-overlay{background:var(--bg)}
+.detail-hero{height:clamp(260px,38vh,400px);border-radius:0 0 26px 26px;background:#EDEDED}
+.detail-hero .carousel img{left:0;top:0;transform:none;width:100%;height:100%;max-width:none;object-fit:cover}
+.detail-hero .back,.detail-hero .actions button,.detail-hero .arrow{background:rgba(20,20,20,.35);backdrop-filter:blur(10px)}
+.detail-hero .actions button{width:38px;height:38px}
+#dTitle{position:absolute;left:0;right:0;bottom:0;margin:0;padding:56px 20px 20px;max-width:none;color:#fff;font-size:clamp(22px,4.5vw,30px);font-weight:800;line-height:1.2;letter-spacing:-.02em;text-shadow:0 2px 12px rgba(0,0,0,.5);background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.15) 40%,rgba(0,0,0,.62) 100%);z-index:2;pointer-events:none;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.detail-content{padding:18px 16px 72px;max-width:760px}
+.detail-content .detail-head{background:#fff;border-radius:20px;padding:14px 16px;box-shadow:var(--shadow);border:1px solid rgba(17,17,17,.04);margin-bottom:14px}
+.detail-content .cat-badge{background:#FFF3E8;color:var(--primary);font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;margin-bottom:6px}
+.detail-content .rating-row{margin:2px 0 6px;gap:8px}
+.detail-content .rating-row .avg{font-size:18px}
+.detail-content .rating-row .cnt{font-size:13px}
+.detail-content .meta-row{gap:8px;margin:6px 0 0}
+.detail-content .meta-row span{background:#F4F4F2;padding:4px 10px;border-radius:999px;font-size:12.5px;color:#555}
+.detail-content .section-title{font-size:17px;font-weight:700;margin:24px 0 10px;gap:8px;letter-spacing:-.01em}
+.detail-content .section-title::before{content:"";width:4px;height:17px;border-radius:3px;background:var(--primary)}
+.detail-content .ing-list{background:#fff;border-radius:18px;padding:2px 16px;box-shadow:var(--shadow);border:1px solid rgba(17,17,17,.04)}
+.detail-content .ing-item{padding:11px 0;font-size:14px;border-bottom-color:#F2F2F0}
+.detail-content .ing-item .amount{color:var(--primary);font-weight:600}
+.detail-content .text-block{background:#fff;border-radius:18px;padding:16px;box-shadow:var(--shadow);border:1px solid rgba(17,17,17,.04);font-size:14.5px;line-height:1.75;color:#333}
+.star-box{background:#fff;border-radius:18px;padding:14px 16px;box-shadow:var(--shadow);border:1px solid rgba(17,17,17,.04);margin:14px 0 0}
+.star-box h4{font-size:12px;letter-spacing:.02em;text-transform:uppercase;color:#8A8A8A;margin-bottom:8px}
+.star-row{gap:8px}
+.star-btn{width:42px;height:42px;border-radius:12px;border:1.5px solid #E8E8E8;background:#FAFAF8;font-size:19px;color:#C9C9C9}
+.star-btn.on,.star-btn.hover{border-color:#F59E0B;background:#FFF4D6;color:#F59E0B}
+.tips-block{background:#FFF9EC;border:1px solid #FFECC0;border-left:4px solid #FFB300;border-radius:16px;padding:14px 16px;margin-top:20px}
+.tips-block .section-title{margin:0 0 8px}
+.tips-block .section-title::before{display:none}
+.other-recipes{margin-top:30px;border-top:1px solid var(--line);padding-top:18px}
+.other-recipes h3{font-size:17px;font-weight:700;margin-bottom:12px}
+.other-card{min-width:170px;max-width:190px;border-radius:16px;box-shadow:var(--shadow);border:1px solid rgba(17,17,17,.04)}
+.other-card img{height:110px}
+.other-card .oc-info{padding:9px 11px 11px}
+.other-card .oc-title{font-size:13.5px;font-weight:600}
+/* Мобильная нижняя навигация */
+.bottom-nav{display:none}
+@media(max-width:719px){
+  .bottom-nav{display:flex;position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:120;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);justify-content:space-around;align-items:center}
+  .bottom-nav button{background:none;border:none;color:#8B8B8B;font-family:inherit;font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 14px;border-radius:14px;cursor:pointer;min-width:64px;transition:color .15s,background .15s}
+  .bottom-nav button .material-icons-round{font-size:24px}
+  .bottom-nav button.active{color:var(--primary);background:#FFF3E8}
+  .fab{display:none}
+  .grid{padding-bottom:96px}
+  .toast{bottom:88px}
+  .print-bar{bottom:64px}
+  .print-mode .bottom-nav{display:none}
+  .print-mode .print-bar{bottom:0}
+  .modal{padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+  .detail-hero{height:clamp(240px,44vh,360px)}
+}
+/* Тёмная тема для новых элементов */
+html[data-theme="dark"] .topbar{background:rgba(30,30,30,.92);border-bottom-color:#2A2A2A}
+html[data-theme="dark"] .topbar button,html[data-theme="dark"] .topbar .ing-btn{background:#2A2018;color:#FFB07A}
+html[data-theme="dark"] .search-bar input{background:#1E1E1E;border-color:#333;color:var(--text)}
+html[data-theme="dark"] .chip{background:#222;border-color:#333;color:#CFCFCF}
+html[data-theme="dark"] .chip.active{background:var(--primary);border-color:var(--primary);color:#fff}
+html[data-theme="dark"] .sort-bar select{background:#1E1E1E;border-color:#333;color:#CFCFCF}
+html[data-theme="dark"] .card{background:#1E1E1E;border-color:#2A2A2A}
+html[data-theme="dark"] .card .thumb{background:#262626}
+html[data-theme="dark"] .card .thumb .badge{background:rgba(20,20,20,.78);color:#F2F2F2;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+html[data-theme="dark"] .card .thumb .my-badge{background:var(--primary);color:#fff}
+html[data-theme="dark"] .card .info .meta .cat-meta{background:#33241A;color:#FFB07A}
+html[data-theme="dark"] .card .fav-btn{background:rgba(20,20,20,.78);color:#DDD}
+html[data-theme="dark"] .bottom-nav{background:rgba(24,24,24,.96);border-top-color:#2A2A2A}
+html[data-theme="dark"] .bottom-nav button{color:#8F8F8F}
+html[data-theme="dark"] .bottom-nav button.active{color:#FFB07A;background:#2A2018}
+html[data-theme="dark"] .detail-content .detail-head,html[data-theme="dark"] .detail-content .ing-list,html[data-theme="dark"] .detail-content .text-block,html[data-theme="dark"] .star-box{background:#1E1E1E;border-color:#2A2A2A}
+html[data-theme="dark"] .detail-content .meta-row span{background:#262626;color:#C9C9C9}
+html[data-theme="dark"] .detail-content .cat-badge{background:#33241A;color:#FFB07A}
+html[data-theme="dark"] .detail-content .ing-item{border-bottom-color:#2A2A2A}
+html[data-theme="dark"] .detail-content .text-block{color:#DCDCDC}
+html[data-theme="dark"] .star-btn{background:#242424;border-color:#383838;color:#777}
+html[data-theme="dark"] .star-btn.on,html[data-theme="dark"] .star-btn.hover{background:#3A2E0F;border-color:#FFC107;color:#FFD54F}
+html[data-theme="dark"] .tips-block{background:#2B2412;border-color:#4A3D15;border-left-color:#FFB300}
+html[data-theme="dark"] .modal input,html[data-theme="dark"] .modal textarea,html[data-theme="dark"] .modal select{background:#242424;border-color:#383838}
+html[data-theme="dark"] .cat-item{background:#222;border-color:#333}
+html[data-theme="dark"] .cat-item.selected{background:#33241A;border-color:var(--primary)}
+html[data-theme="dark"] .detail-hero{background:#242424}
+/* Тонкости: без вложенной белой карточки */
+.tips-block .text-block{background:transparent;border:0;box-shadow:none;padding:0;font-size:14px;line-height:1.65;color:var(--text)}
+html[data-theme="dark"] .tips-block .text-block{background:transparent;border:0;box-shadow:none;color:#E9DCB0}
+
 </style>
 </head>
 <body>
@@ -240,7 +379,7 @@ html[data-theme="dark"] .ing-chip{background:var(--card);border-color:#3A3A3A}
 </div>
 <div class="grid" id="grid"></div>
 <div class="empty" id="empty" style="display:none">
-  <div class="emoji">🍽️</div>
+  <div class="emoji">🥘</div>
   <h2>Нет рецептов</h2>
   <p>Нажмите + чтобы добавить первый</p>
 </div>
@@ -248,6 +387,12 @@ html[data-theme="dark"] .ing-chip{background:var(--card);border-color:#3A3A3A}
 
 <button class="fab" onclick="openAdd()"><span class="material-icons-round">add</span></button>
 <div class="print-bar" id="printBar"><span class="count" id="printCount">0 выбрано</span><button onclick="printSelected()">Печать</button></div>
+
+<nav class="bottom-nav" id="bottomNav">
+  <button data-nav="" onclick="navTab('')"><span class="material-icons-round">restaurant_menu</span><span>Рецепты</span></button>
+  <button data-nav="_fav" onclick="navTab('_fav')"><span class="material-icons-round">favorite</span><span>Закладки</span></button>
+  <button data-nav="add" onclick="openAdd()"><span class="material-icons-round">add_circle</span><span>Добавить</span></button>
+</nav>
 
 <div class="modal-overlay" id="addModal">
   <div class="modal">
@@ -302,7 +447,7 @@ html[data-theme="dark"] .ing-chip{background:var(--card);border-color:#3A3A3A}
 
 <div class="detail-overlay" id="detailView">
   <div class="detail-hero">
-    <div class="no-hero" id="dNoHero" style="display:none">🍽️</div>
+    <div class="no-hero" id="dNoHero" style="display:none">🥘</div>
     <div class="carousel" id="dCarousel"></div>
     <button class="arrow arrow-left" id="dArrowL" onclick="carouselNav(-1)">‹</button>
     <button class="arrow arrow-right" id="dArrowR" onclick="carouselNav(1)">›</button>
@@ -315,8 +460,8 @@ html[data-theme="dark"] .ing-chip{background:var(--card);border-color:#3A3A3A}
       <button onclick="editCurrent()"><span class="material-icons-round">edit</span></button>
       <button onclick="deleteCurrent()"><span class="material-icons-round">delete</span></button>
     </div>
+    <h2 id="dTitle" class="print-title"></h2>
   </div>
-  <h2 id="dTitle" class="print-title"></h2>
   <div class="detail-content" id="dBody"></div>
 </div>
 
@@ -612,6 +757,26 @@ function paintCachedData() {
   } catch (e) {}
 }
 
+// ── Нижняя навигация (мобильная) ────────────────────────────────
+function navTab(tab) {
+  if (tab === "add") { openAdd(); return; }
+  closeDetail();
+  selectedCat = tab;
+  renderChips();
+  loadRecipes().then(renderGrid).catch(function(e) { console.error(e); });
+  window.scrollTo(0, 0);
+}
+
+function syncBottomNav() {
+  var nav = document.getElementById("bottomNav");
+  if (!nav) return;
+  var btns = nav.querySelectorAll("button");
+  for (var i = 0; i < btns.length; i++) {
+    var tab = btns[i].getAttribute("data-nav");
+    btns[i].classList.toggle("active", tab === selectedCat);
+  }
+}
+
 function loadAll() {
   return Promise.all([loadCategories(), loadRecipes()]).then(function() {
     renderChips();
@@ -633,6 +798,7 @@ function renderChips() {
     h += '<div class="chip' + (selectedCat === cat.id ? " active" : "") + '" data-cat="' + cat.id + '">' + cat.icon + " " + cat.name + "</div>";
   }
   c.innerHTML = h;
+  syncBottomNav();
   var chips = c.querySelectorAll(".chip");
   for (var j = 0; j < chips.length; j++) {
     (function(chip) {
@@ -662,26 +828,24 @@ function renderGrid() {
       if (categories[j].id === r.categoryId) { cat = categories[j]; break; }
     }
     var thumbPhoto = (r.photos && r.photos.length) ? r.photos[0] : (r.thumb || r.imageUrl || "");
-    var img = thumbPhoto ? '<img src="' + esc(thumbPhoto) + '" loading="lazy">' : '<div class="no-img">🍽️</div>';
+    var img = thumbPhoto ? '<img src="' + esc(thumbPhoto) + '" loading="lazy">' : '<div class="no-img">🥘</div>';
     var ratingBadge = "";
     if (r.rating > 0) {
-      ratingBadge = '<span class="badge" style="background:' + ratingColor(r.rating) + '">⭐ ' + r.rating.toFixed(1) + "</span>";
+      ratingBadge = '<span class="badge rating-badge"><span class="star">★</span> ' + r.rating.toFixed(1) + "</span>";
     }
     var myBadge = "";
     if (r.myRating > 0) {
-      myBadge = '<span class="badge" style="background:#E65100;bottom:8px;left:auto;right:8px">Моя: ' + r.myRating + "★</span>";
+      myBadge = '<span class="badge my-badge">Моя: ' + r.myRating + "★</span>";
     }
     var ratingMeta = "";
-    if (r.rating > 0) {
-      ratingMeta = '<span class="rating" style="color:' + ratingColor(r.rating) + '">⭐ ' + r.rating.toFixed(1) + "</span>";
-    }
-    var timeMeta = r.cookingTime > 0 ? '<span class="time">⏱ ' + r.cookingTime + "м</span>" : "";
-    var catMeta = cat ? "<span>" + cat.icon + " " + cat.name + "</span>" : "";
+    var timeMeta = "";
+    var timeBadge = r.cookingTime > 0 ? '<span class="badge time-badge">⏱ ' + r.cookingTime + " мин</span>" : "";
+    var catMeta = cat ? '<span class="cat-meta">' + cat.icon + " " + cat.name + "</span>" : "";
     var checked = selectedForPrint[r.id] ? " checked" : "";
     var selClass = selectedForPrint[r.id] ? " selected-for-print" : "";
     var favClass = r.isFavorite ? " on" : "";
     var favIcon = r.isFavorite ? "favorite" : "favorite_border";
-    html += '<div class="card' + selClass + '" data-id="' + r.id + '"><div class="check-wrap' + checked + '" onclick="event.stopPropagation();togglePrintSelect(\'' + r.id + '\',this)"><span class="material-icons-round">' + (selectedForPrint[r.id] ? "check_box" : "check_box_outline_blank") + '</span></div><button class="fav-btn' + favClass + '" onclick="event.stopPropagation();toggleFavoriteCard(\'' + r.id + '\',this)"><span class="material-icons-round">' + favIcon + '</span></button><div class="thumb">' + img + ratingBadge + myBadge + '</div><div class="info"><h3>' + esc(r.title) + '</h3><div class="meta">' + catMeta + ratingMeta + timeMeta + "</div></div></div>";
+    html += '<div class="card' + selClass + '" data-id="' + r.id + '"><div class="check-wrap' + checked + '" onclick="event.stopPropagation();togglePrintSelect(\'' + r.id + '\',this)"><span class="material-icons-round">' + (selectedForPrint[r.id] ? "check_box" : "check_box_outline_blank") + '</span></div><button class="fav-btn' + favClass + '" onclick="event.stopPropagation();toggleFavoriteCard(\'' + r.id + '\',this)"><span class="material-icons-round">' + favIcon + '</span></button><div class="thumb">' + img + ratingBadge + myBadge + timeBadge + '</div><div class="info"><h3>' + esc(r.title) + '</h3><div class="meta">' + catMeta + ratingMeta + timeMeta + "</div></div></div>";
   }
   g.innerHTML = html;
   var cards = g.querySelectorAll(".card");
@@ -1179,7 +1343,7 @@ function openDetail(id) {
     favIcon.textContent = r.isFavorite ? "favorite" : "favorite_border";
     favBtn.style.color = r.isFavorite ? "#E53935" : "";
     var diff = { EASY: "Легко", MEDIUM: "Средне", HARD: "Сложно" }[r.difficulty] || "";
-    var h = "";
+    var h = '<div class="detail-head">';
     if (cat) h += '<div class="cat-badge">' + cat.icon + " " + cat.name + "</div>";
     var avgVal = (r.rating && r.rating > 0) ? r.rating.toFixed(1) : "0.0";
     var avgColor = ratingColor(r.rating || 0);
@@ -1190,6 +1354,7 @@ function openDetail(id) {
     if (r.cookingTime) metaItems.push("<span>⏱ " + r.cookingTime + " мин</span>");
     if (diff) metaItems.push("<span>📊 " + diff + "</span>");
     if (metaItems.length) h += '<div class="meta-row">' + metaItems.join("") + "</div>";
+    h += "</div>";
     h += '<div class="star-box"><h4>Ваша оценка</h4><div class="star-row">';
     for (var i2 = 1; i2 <= 5; i2++) {
       var on = i2 <= Math.round(myR) ? " on" : "";
@@ -1218,7 +1383,7 @@ function openDetail(id) {
         h += '<div class="other-card" onclick="openDetail(\'' + o.id + '\')">';
         var oPhoto = (o.photos && o.photos.length) ? o.photos[0] : (o.thumb || o.imageUrl || "");
         if (oPhoto) h += '<img src="' + esc(oPhoto) + '" loading="lazy">';
-        else h += '<div class="no-img">🍽️</div>';
+        else h += '<div class="no-img">🥘</div>';
         h += '<div class="oc-info"><div class="oc-title">' + esc(o.title) + '</div>';
         var ocMeta = [];
         if (o.cookingTime > 0) ocMeta.push("⏱ " + o.cookingTime + "м");
