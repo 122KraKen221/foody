@@ -1215,8 +1215,8 @@ function openDetail(id) {
       h += '<div class="other-recipes"><h3>Другие рецепты</h3><div class="other-scroll">';
       for (var oi = 0; oi < show.length; oi++) {
         var o = show[oi];
-        h += '<div class="other-card" onclick="openDetail(' + o.id + ')">';
-        var oPhoto = (o.photos && o.photos.length) ? o.photos[0] : (o.imageUrl || "");
+        h += '<div class="other-card" onclick="openDetail(\'' + o.id + '\')">';
+        var oPhoto = (o.photos && o.photos.length) ? o.photos[0] : (o.thumb || o.imageUrl || "");
         if (oPhoto) h += '<img src="' + esc(oPhoto) + '" loading="lazy">';
         else h += '<div class="no-img">🍽️</div>';
         h += '<div class="oc-info"><div class="oc-title">' + esc(o.title) + '</div>';
