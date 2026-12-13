@@ -229,6 +229,9 @@ body{background:var(--bg);letter-spacing:-0.01em}
 .search-wrap .material-icons-round{left:15px;font-size:22px;color:#9A9A9A}
 .chips{padding:0 16px 6px;gap:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .chips::-webkit-scrollbar{display:none}
+@media(min-width:720px){.chips{flex-wrap:wrap;overflow:visible}}
+.print-mode .card .fav-btn{display:none}
+@media(max-width:380px){.topbar{padding:8px 12px}.topbar .wrapper{gap:6px!important}.topbar h1{font-size:19px;gap:8px}.topbar h1::before{width:30px;height:30px;font-size:17px}.topbar button{width:36px;height:36px}}
 .chip{border:1px solid var(--line);background:#fff;padding:8px 15px;border-radius:999px;font-size:13.5px;color:#444;box-shadow:0 1px 2px rgba(17,17,17,.03)}
 .chip:hover{border-color:#DADADA}
 .chip.active{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 6px 16px rgba(230,81,0,.25)}
